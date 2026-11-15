@@ -14,3 +14,4 @@ Unified density estimation interface: parameter dataclasses build processors tha
 | [grid_axes.py](./grid_axes.py) | `GridAxes`, the coordinates of an evaluation grid. |
 | [results/](./results/README.md) | Result types shared by every method. |
 | [methods/](./methods/README.md) | Parameter and processor base classes and their per-method implementations. |
+| [selection/](./selection/README.md) | Choosing a method and its parameters by cross-validation. |

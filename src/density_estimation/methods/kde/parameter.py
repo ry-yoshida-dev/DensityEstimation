@@ -60,6 +60,18 @@ class KDEParameters(DensityParameters):
         if self.leaf_size <= 0:
             raise ValueError("leaf_size must be greater than 0")
 
+    @property
+    @override
+    def label(self) -> str:
+        match self.bandwidth:
+            case KDEBandwidthRule():
+                setting = f"{self.bandwidth.value} bandwidth"
+            case _:
+                setting = f"bandwidth {self.bandwidth:.3g}"
+        if self.kernel != KDEKernel.GAUSSIAN:
+            setting += f", {self.kernel.value} kernel"
+        return f"KDE, {setting}"
+
     @override
     def build_processor(self) -> KDEProcessor:
         estimator = KernelDensity(

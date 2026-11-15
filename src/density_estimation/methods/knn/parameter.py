@@ -27,6 +27,16 @@ class KNNParameters(DensityParameters):
         if self.num_neighbors <= 0:
             raise ValueError("num_neighbors must be greater than 0")
 
+    @property
+    @override
+    def label(self) -> str:
+        return f"k-NN, k = {self.num_neighbors}"
+
+    @property
+    @override
+    def is_normalized(self) -> bool:
+        return False
+
     @override
     def build_processor(self) -> KNNProcessor:
         return KNNProcessor(

@@ -21,10 +21,14 @@ from .methods import (
     SamplingDensityProcessor,
 )
 from .results import DensityGrid, DensitySamples, DensityScores
+from .selection import CandidateScore, CrossValidation, CrossValidationResult
 
 __all__ = [
     "BayesianGMMParameters",
     "BayesianGMMWeightPriorType",
+    "CandidateScore",
+    "CrossValidation",
+    "CrossValidationResult",
     "DensityEstimationMethod",
     "DensityGrid",
     "DensityParameters",

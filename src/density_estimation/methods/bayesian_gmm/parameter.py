@@ -73,6 +73,15 @@ class BayesianGMMParameters(DensityParameters):
         if self.num_initializations <= 0:
             raise ValueError("num_initializations must be greater than 0")
 
+    @property
+    @override
+    def label(self) -> str:
+        noun = "component" if self.num_components == 1 else "components"
+        setting = f"up to {self.num_components} {noun}"
+        if self.covariance_type != MixtureCovarianceType.FULL:
+            setting += f", {self.covariance_type.value} covariance"
+        return f"Bayesian GMM, {setting}"
+
     @override
     def build_processor(self) -> MixtureProcessor:
         estimator = BayesianGaussianMixture(
