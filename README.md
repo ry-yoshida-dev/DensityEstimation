@@ -11,6 +11,12 @@ DensityEstimation (`density_estimation`) wraps scikit-learn density estimators, 
 | Bayesian Gaussian mixture | `BayesianGMMParameters` | Yes | Yes | `MixtureComponents` with effective components |
 | k-nearest neighbor | `KNNParameters` | No | No | Leave-one-out training scores |
 
+Which method suits which task:
+
+![Flowchart from the task to the density estimation method](docs/decision.svg)
+
+Anomaly detection shares the density row: it flags the samples with the lowest estimated density, so it needs the same good estimate. [docs/evaluation.md](docs/evaluation.md) backs every branch: it checks, against known densities and clusters from 100 to 2000 samples, which method cross-validation picks, which method flags the truly rarest samples, when the far-out sample rule fires, and how well BIC and the Bayesian mixture find the number of clusters.
+
 ## Installation
 
 ```bash
@@ -42,7 +48,7 @@ grid = processor.evaluate_grid(GridAxes.from_samples(X, num_points=100))
 print(grid.mode, grid.get_highest_density_region_mask(0.9).sum())
 ```
 
-Build a method directly, for example a Gaussian mixture with a known number of clusters:
+Build a method directly when the flowchart ends at one, for example a Gaussian mixture with a known number of clusters:
 
 ```python
 from density_estimation import GMMParameters
@@ -60,4 +66,42 @@ for processor in processors:
     processor.fit(X)
 best = min(processors, key=lambda processor: processor.get_information_criteria(X).bic)
 labels = best.predict_component_probabilities(X).argmax(axis=1)
+```
+
+When the flowchart ends at the Gaussian mixture on the density row, let cross-validation pick its number of components:
+
+```python
+cross_validation = CrossValidation()
+mixtures = [
+    candidate
+    for candidate in cross_validation.get_default_candidates(X)
+    if isinstance(candidate, GMMParameters)
+]
+processor = cross_validation.compare(X, mixtures).best.parameters.build_processor()
+```
+
+When cross-validation picks among all methods and many samples lie far out, leave KDE out, since cross-validation then favors wide KDE bandwidths that blur the center:
+
+```python
+from density_estimation import KDEParameters
+
+median = np.median(X, axis=0)
+robust_scale = 1.4826 * np.median(np.abs(X - median), axis=0)
+is_far = np.any(np.abs(X - median) > 5.0 * robust_scale, axis=1)
+if is_far.mean() >= 0.01:
+    mixtures = [
+        candidate
+        for candidate in cross_validation.get_default_candidates(X)
+        if not isinstance(candidate, KDEParameters)
+    ]
+    result = cross_validation.compare(X, mixtures)
+```
+
+## Development
+
+[docs/draw_decision_chart.py](docs/draw_decision_chart.py) redraws the flowchart above, and [docs/evaluate_methods.py](docs/evaluate_methods.py) rewrites the evaluation behind it. They declare their own dependencies, including [MatplotlibUtilities](https://github.com/ry-yoshida-dev/MatplotlibUtilities), so the package does not depend on them:
+
+```bash
+uv run docs/draw_decision_chart.py
+uv run docs/evaluate_methods.py
 ```
