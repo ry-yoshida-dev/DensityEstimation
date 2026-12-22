@@ -4,10 +4,10 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
+from array_type import BoolArray, Float64Array
 from numpy.typing import ArrayLike
 
 from ..grid_axes import GridAxes
-from ..types import BoolArray, FloatArray
 
 
 @dataclass(frozen=True, eq=False)
@@ -22,13 +22,13 @@ class DensityGrid:
     ----------
     axes : GridAxes
         The grid coordinates.
-    log_densities : FloatArray
+    log_densities : Float64Array
         The log densities as a read-only array with shape ``axes.shape``
         owned by this instance.
     """
 
     axes: GridAxes
-    log_densities: FloatArray = field(init=False, repr=False)
+    log_densities: Float64Array = field(init=False, repr=False)
 
     def __init__(self, axes: GridAxes, log_densities: ArrayLike) -> None:
         owned = np.array(log_densities, dtype=np.float64)
@@ -44,13 +44,13 @@ class DensityGrid:
         object.__setattr__(self, "log_densities", owned)
 
     @property
-    def densities(self) -> FloatArray:
+    def densities(self) -> Float64Array:
         """
         Get the densities.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The exponentiated log densities with shape ``axes.shape``.
         """
         return np.exp(self.log_densities)
@@ -83,13 +83,13 @@ class DensityGrid:
         return float(np.max(self.log_densities))
 
     @property
-    def mode(self) -> FloatArray:
+    def mode(self) -> Float64Array:
         """
         Get the grid point with the highest density.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The coordinates of the first maximum in C order, with shape
             (num_dimensions,).
         """
@@ -139,7 +139,7 @@ class DensityGrid:
         if probability == 1.0:
             lowest: float = descending.item(-1)
             return lowest
-        relative_densities: FloatArray = np.exp(descending - max_log_density)
+        relative_densities: Float64Array = np.exp(descending - max_log_density)
         cumulative = np.cumsum(relative_densities)
         cumulative /= cumulative.item(-1)
         position = min(
@@ -201,5 +201,5 @@ class DensityGrid:
                 np.sum(np.exp(self.log_densities - shift), axis=axis, keepdims=True)
             )
         log_spacing = math.log(self.axes.spacings.item(axis))
-        marginal: FloatArray = np.squeeze(summed + shift, axis=axis) + log_spacing
+        marginal: Float64Array = np.squeeze(summed + shift, axis=axis) + log_spacing
         return DensityGrid(remaining_axes, marginal)

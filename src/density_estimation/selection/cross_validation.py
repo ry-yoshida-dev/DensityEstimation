@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from array_type import Float64Array, Int64Array, NumericArray
 
 from ..methods import (
     BayesianGMMParameters,
@@ -13,7 +14,6 @@ from ..methods import (
     KDEBandwidthRule,
     KDEParameters,
 )
-from ..types import FloatArray, IntegerArray, NumericArray
 from ..validation import as_sample_matrix
 from .candidate_score import CandidateScore
 from .result import CrossValidationResult
@@ -140,13 +140,13 @@ class CrossValidation:
         candidates.append(BayesianGMMParameters(num_components=max_num_components))
         return candidates
 
-    def _get_folds(self, num_samples: int) -> list[IntegerArray]:
+    def _get_folds(self, num_samples: int) -> list[Int64Array]:
         order = np.random.default_rng(self.seed).permutation(num_samples)
         return [fold.astype(np.int64) for fold in np.array_split(order, self.num_folds)]
 
     @staticmethod
     def _score(
-        samples: FloatArray, folds: list[IntegerArray], parameters: DensityParameters
+        samples: Float64Array, folds: list[Int64Array], parameters: DensityParameters
     ) -> CandidateScore:
         held_out_log_densities = np.empty(len(samples))
         method = parameters.build_processor().method

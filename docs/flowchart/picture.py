@@ -8,13 +8,11 @@ from dataclasses import dataclass
 from enum import Enum
 
 import numpy as np
+from array_type import Float64Array
 from matplotlib.axes import Axes
 from matplotlib.patches import Ellipse, Patch
-from numpy.typing import NDArray
 
 from .answer import Answer
-
-FloatArray = NDArray[np.float64]
 
 # What leads to an answer takes the color of that answer's arrow; everything else stays gray.
 YES_COLOR: str = Answer.YES.color
@@ -48,13 +46,13 @@ class Group:
 
     Attributes
     ----------
-    points : FloatArray
+    points : Float64Array
         The samples, with shape (n_samples, 2).
     is_blob : bool
         True for a round or elongated blob, False for the flat square.
     """
 
-    points: FloatArray
+    points: Float64Array
     is_blob: bool
 
 
@@ -146,18 +144,18 @@ class Picture(Enum):
         ]
 
     @staticmethod
-    def _scatter(axes: Axes, points: FloatArray, color: str) -> None:
+    def _scatter(axes: Axes, points: Float64Array, color: str) -> None:
         axes.scatter(points[:, 0], points[:, 1], s=18, color=color, linewidths=0.0)
 
     @staticmethod
-    def _dot(axes: Axes, points: FloatArray, color: str) -> None:
+    def _dot(axes: Axes, points: Float64Array, color: str) -> None:
         """
         Draw small points, which leave the shading under them visible.
         """
         axes.scatter(points[:, 0], points[:, 1], s=5, color=color, linewidths=0.0)
 
     @staticmethod
-    def _get_shape(points: FloatArray) -> tuple[FloatArray, FloatArray, float]:
+    def _get_shape(points: Float64Array) -> tuple[Float64Array, Float64Array, float]:
         """
         Get the center, the variances along the principal axes, and the long axis angle.
 
@@ -172,7 +170,7 @@ class Picture(Enum):
         return center, variances, angle
 
     @classmethod
-    def _enclose(cls, points: FloatArray) -> Patch:
+    def _enclose(cls, points: Float64Array) -> Patch:
         """
         Build the smallest circle or ellipse of a group's own shape that holds all its points.
         """
@@ -198,8 +196,8 @@ class Picture(Enum):
 
     @staticmethod
     def _get_kernel_density(
-        points: FloatArray,
-    ) -> tuple[FloatArray, FloatArray, FloatArray]:
+        points: Float64Array,
+    ) -> tuple[Float64Array, Float64Array, Float64Array]:
         """
         Evaluate a Gaussian kernel density of the points on a grid over the picture.
         """
@@ -213,7 +211,7 @@ class Picture(Enum):
         return x, y, density
 
     @classmethod
-    def _shade_kernel(cls, axes: Axes, points: FloatArray, color: str) -> None:
+    def _shade_kernel(cls, axes: Axes, points: Float64Array, color: str) -> None:
         """
         Shade the kernel density of a group, darker where it is higher.
         """

@@ -7,9 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from numpy.typing import NDArray
-
-FloatArray = NDArray[np.float64]
+from array_type import Float64Array
 
 # Scales the median absolute deviation to the standard deviation of a Gaussian.
 GAUSSIAN_MAD_SCALE: float = 1.4826
@@ -43,13 +41,13 @@ class TailCheck:
         if not 0.0 < self.max_far_share < 1.0:
             raise ValueError("max_far_share must be between 0 and 1")
 
-    def get_far_share(self, samples: FloatArray) -> float:
+    def get_far_share(self, samples: Float64Array) -> float:
         """
         Get the share of samples that are far from the median in any feature.
 
         Parameters
         ----------
-        samples : FloatArray
+        samples : Float64Array
             The samples with shape (n_samples, n_features).
 
         Returns
@@ -63,13 +61,13 @@ class TailCheck:
         is_far = (deviations > self.num_scales * scale) & (scale > 0.0)
         return float(np.mean(np.any(is_far, axis=1)))
 
-    def is_heavy_tailed(self, samples: FloatArray) -> bool:
+    def is_heavy_tailed(self, samples: Float64Array) -> bool:
         """
         Check whether the samples have heavy tails.
 
         Parameters
         ----------
-        samples : FloatArray
+        samples : Float64Array
             The samples with shape (n_samples, n_features).
 
         Returns

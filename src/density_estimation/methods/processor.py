@@ -4,12 +4,12 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
 import numpy as np
+from array_type import Float64Array, NumericArray
 from sklearn.exceptions import NotFittedError
 
 from ..grid_axes import GridAxes
 from ..method import DensityEstimationMethod
 from ..results import DensityGrid, DensityScores
-from ..types import FloatArray, NumericArray
 from ..validation import as_sample_matrix
 
 
@@ -167,7 +167,7 @@ class DensityProcessor(ABC):
             )
         return self._num_features
 
-    def _as_fitted_sample_matrix(self, X: NumericArray) -> FloatArray:
+    def _as_fitted_sample_matrix(self, X: NumericArray) -> Float64Array:
         num_features = self.num_features
         samples = as_sample_matrix(X)
         if self._get_num_columns(samples) != num_features:
@@ -177,15 +177,15 @@ class DensityProcessor(ABC):
         return samples
 
     @staticmethod
-    def _get_num_columns(samples: FloatArray) -> int:
+    def _get_num_columns(samples: Float64Array) -> int:
         return np.size(samples, 1)
 
     @abstractmethod
-    def _fit(self, samples: FloatArray) -> None: ...
+    def _fit(self, samples: Float64Array) -> None: ...
 
     @abstractmethod
-    def _score_samples(self, samples: FloatArray) -> FloatArray: ...
+    def _score_samples(self, samples: Float64Array) -> Float64Array: ...
 
-    def _fit_score_samples(self, samples: FloatArray) -> FloatArray:
+    def _fit_score_samples(self, samples: Float64Array) -> Float64Array:
         self._fit(samples)
         return self._score_samples(samples)

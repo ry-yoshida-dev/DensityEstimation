@@ -2,8 +2,7 @@ import math
 from enum import Enum
 
 import numpy as np
-
-from ...types import FloatArray
+from array_type import Float64Array
 
 
 class KDEBandwidthRule(Enum):
@@ -26,13 +25,13 @@ class KDEBandwidthRule(Enum):
     SCOTT = "scott"
     SILVERMAN = "silverman"
 
-    def get_bandwidth(self, samples: FloatArray) -> float:
+    def get_bandwidth(self, samples: Float64Array) -> float:
         """
         Compute the bandwidth for the given training samples.
 
         Parameters
         ----------
-        samples : FloatArray
+        samples : Float64Array
             The training samples with shape (n_samples, n_features).
 
         Returns

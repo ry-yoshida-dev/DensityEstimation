@@ -6,9 +6,8 @@ from dataclasses import dataclass, field
 from typing import cast, override
 
 import numpy as np
+from array_type import BoolArray, Float64Array
 from numpy.typing import ArrayLike, DTypeLike, NDArray
-
-from ..types import BoolArray, FloatArray
 
 
 @dataclass(frozen=True)
@@ -22,12 +21,12 @@ class DensityScores:
 
     Attributes
     ----------
-    log_densities : FloatArray
+    log_densities : Float64Array
         The log densities as a read-only 1-D float64 array owned by this
         instance.
     """
 
-    log_densities: FloatArray = field(init=False, repr=True)
+    log_densities: Float64Array = field(init=False, repr=True)
 
     def __init__(self, log_densities: ArrayLike) -> None:
         owned = np.array(log_densities, dtype=np.float64).ravel()
@@ -50,13 +49,13 @@ class DensityScores:
         return hash((self.log_densities + 0.0).tobytes())
 
     @property
-    def densities(self) -> FloatArray:
+    def densities(self) -> Float64Array:
         """
         Get the densities.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The exponentiated log densities with shape (n,).
         """
         return np.exp(self.log_densities)
@@ -110,7 +109,7 @@ class DensityScores:
         return float(np.max(self.log_densities))
 
     @property
-    def probability_weights(self) -> FloatArray:
+    def probability_weights(self) -> Float64Array:
         """
         Get the densities normalized to sum to one over these samples.
 
@@ -119,7 +118,7 @@ class DensityScores:
 
         Returns
         -------
-        FloatArray
+        Float64Array
             Non-negative weights with shape (n,) that sum to one.
 
         Raises
@@ -133,7 +132,7 @@ class DensityScores:
             raise ValueError(
                 f"probability weights are undefined when the maximum log density is {max_log_density}"
             )
-        weights: FloatArray = np.exp(self.log_densities - max_log_density)
+        weights: Float64Array = np.exp(self.log_densities - max_log_density)
         return weights / weights.sum()
 
     def get_quantile_threshold(self, quantile: float) -> float:

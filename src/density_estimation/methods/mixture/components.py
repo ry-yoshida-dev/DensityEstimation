@@ -4,9 +4,9 @@ from dataclasses import dataclass, field
 from typing import cast
 
 import numpy as np
+from array_type import Float64Array
 from numpy.typing import ArrayLike
 
-from ...types import FloatArray
 from .covariance_type import MixtureCovarianceType
 
 
@@ -17,11 +17,11 @@ class MixtureComponents:
 
     Attributes
     ----------
-    weights : FloatArray
+    weights : Float64Array
         The read-only component weights with shape (n_components,).
-    means : FloatArray
+    means : Float64Array
         The read-only component means with shape (n_components, n_features).
-    covariances : FloatArray
+    covariances : Float64Array
         The read-only covariances in the layout of ``covariance_type``:
         (n_components, n_features, n_features) for FULL, (n_features,
         n_features) for TIED, (n_components, n_features) for DIAG, and
@@ -37,9 +37,9 @@ class MixtureComponents:
         mixtures) reached by the best fitting run.
     """
 
-    weights: FloatArray = field(init=False)
-    means: FloatArray = field(init=False)
-    covariances: FloatArray = field(init=False)
+    weights: Float64Array = field(init=False)
+    means: Float64Array = field(init=False)
+    covariances: Float64Array = field(init=False)
     covariance_type: MixtureCovarianceType = field(init=False)
     is_converged: bool = field(init=False)
     num_iterations: int = field(init=False)
@@ -137,13 +137,13 @@ class MixtureComponents:
         return covariance_parameters + mean_parameters + self.num_components - 1
 
     @property
-    def full_covariances(self) -> FloatArray:
+    def full_covariances(self) -> Float64Array:
         """
         Get every component's covariance as a full matrix.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The covariances with shape (n_components, n_features, n_features),
             regardless of ``covariance_type``.
         """

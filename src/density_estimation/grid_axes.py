@@ -6,9 +6,9 @@ from math import prod
 from typing import cast
 
 import numpy as np
+from array_type import Float64Array
 from numpy.typing import ArrayLike
 
-from .types import FloatArray
 from .validation import as_sample_matrix
 
 
@@ -19,17 +19,17 @@ class GridAxes:
 
     Attributes
     ----------
-    coordinates : tuple[FloatArray, ...]
+    coordinates : tuple[Float64Array, ...]
         One read-only, strictly increasing, uniformly spaced 1-D array per
         dimension.
     """
 
-    coordinates: tuple[FloatArray, ...] = field(init=False, repr=True)
+    coordinates: tuple[Float64Array, ...] = field(init=False, repr=True)
 
     def __init__(self, coordinates: Sequence[ArrayLike]) -> None:
         if len(coordinates) == 0:
             raise ValueError("coordinates must contain at least one axis")
-        owned_axes: list[FloatArray] = []
+        owned_axes: list[Float64Array] = []
         for axis_index, axis_coordinates in enumerate(coordinates):
             owned = np.array(axis_coordinates, dtype=np.float64)
             self._validate_axis(axis_index, owned)
@@ -38,7 +38,7 @@ class GridAxes:
         object.__setattr__(self, "coordinates", tuple(owned_axes))
 
     @staticmethod
-    def _validate_axis(axis_index: int, axis_coordinates: FloatArray) -> None:
+    def _validate_axis(axis_index: int, axis_coordinates: Float64Array) -> None:
         if axis_coordinates.ndim != 1:
             raise ValueError(
                 f"axis {axis_index} must be 1-D, got {axis_coordinates.ndim}-D"
@@ -185,13 +185,13 @@ class GridAxes:
         return prod(self.shape)
 
     @property
-    def spacings(self) -> FloatArray:
+    def spacings(self) -> Float64Array:
         """
         Get the distance between neighboring points along each axis.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The spacing of each axis with shape (num_dimensions,).
         """
         return np.array(
@@ -212,13 +212,13 @@ class GridAxes:
         return float(np.prod(self.spacings))
 
     @property
-    def points(self) -> FloatArray:
+    def points(self) -> Float64Array:
         """
         Get every grid point as a sample matrix.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The points with shape (num_points, num_dimensions), in the C order
             of a grid with ``shape``.
         """

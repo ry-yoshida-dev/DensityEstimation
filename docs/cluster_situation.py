@@ -8,10 +8,7 @@ import math
 from dataclasses import dataclass
 
 import numpy as np
-from numpy.typing import NDArray
-
-FloatArray = NDArray[np.float64]
-IntegerArray = NDArray[np.int64]
+from array_type import Float64Array, Int64Array
 
 # The standard deviations along each cluster's long and short axes, before it is turned.
 LONG_SCALE: float = 1.0
@@ -67,7 +64,7 @@ class ClusterSituation:
 
     def draw_samples(
         self, rng: np.random.Generator, num_samples: int
-    ) -> tuple[FloatArray, IntegerArray]:
+    ) -> tuple[Float64Array, Int64Array]:
         """
         Draw samples and the cluster each one comes from.
 
@@ -80,7 +77,7 @@ class ClusterSituation:
 
         Returns
         -------
-        tuple[FloatArray, IntegerArray]
+        tuple[Float64Array, Int64Array]
             The samples with shape (num_samples, 2) and their cluster labels.
         """
         corners = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])

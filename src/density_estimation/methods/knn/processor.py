@@ -5,11 +5,11 @@ from dataclasses import dataclass, field
 from typing import override
 
 import numpy as np
+from array_type import Float64Array
 from sklearn.exceptions import NotFittedError
 from sklearn.neighbors import NearestNeighbors
 
 from ...method import DensityEstimationMethod
-from ...types import FloatArray
 from ..processor import DensityProcessor
 from .metric import KNNMetric
 
@@ -52,7 +52,7 @@ class KNNProcessor(DensityProcessor):
         return DensityEstimationMethod.KNN
 
     @override
-    def _fit(self, samples: FloatArray) -> None:
+    def _fit(self, samples: Float64Array) -> None:
         num_samples = len(samples)
         if num_samples < self.num_neighbors:
             raise ValueError(
@@ -64,14 +64,14 @@ class KNNProcessor(DensityProcessor):
         self._num_training_samples = num_samples
 
     @override
-    def _score_samples(self, samples: FloatArray) -> FloatArray:
+    def _score_samples(self, samples: Float64Array) -> Float64Array:
         distances, _ = self._get_neighbors().kneighbors(samples)
         return self._to_log_densities(
             distances[:, -1], self._num_training_samples, self._get_num_columns(samples)
         )
 
     @override
-    def _fit_score_samples(self, samples: FloatArray) -> FloatArray:
+    def _fit_score_samples(self, samples: Float64Array) -> Float64Array:
         num_samples = len(samples)
         if num_samples <= self.num_neighbors:
             raise ValueError(
@@ -92,8 +92,8 @@ class KNNProcessor(DensityProcessor):
         return self._neighbors
 
     def _to_log_densities(
-        self, kth_distances: FloatArray, num_reference_samples: int, num_features: int
-    ) -> FloatArray:
+        self, kth_distances: Float64Array, num_reference_samples: int, num_features: int
+    ) -> Float64Array:
         log_normalizer = (
             math.log(self.num_neighbors)
             - math.log(num_reference_samples)

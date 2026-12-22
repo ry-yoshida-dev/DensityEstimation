@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import numpy as np
+from array_type import Float64Array
 from numpy.typing import ArrayLike
 
-from .types import FloatArray
 
-
-def as_sample_matrix(samples: ArrayLike, name: str = "X") -> FloatArray:
+def as_sample_matrix(samples: ArrayLike, name: str = "X") -> Float64Array:
     """
     Convert samples to a validated float64 matrix.
 
@@ -21,7 +20,7 @@ def as_sample_matrix(samples: ArrayLike, name: str = "X") -> FloatArray:
 
     Returns
     -------
-    FloatArray
+    Float64Array
         The samples as a float64 array with shape (n_samples, n_features).
 
     Raises

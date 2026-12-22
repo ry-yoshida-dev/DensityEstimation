@@ -3,8 +3,9 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
+from array_type import Float64Array
+
 from ..results import DensitySamples
-from ..types import FloatArray
 from .processor import DensityProcessor
 
 
@@ -45,4 +46,4 @@ class SamplingDensityProcessor(DensityProcessor, ABC):
         return DensitySamples(self._sample(num_samples))
 
     @abstractmethod
-    def _sample(self, num_samples: int) -> FloatArray: ...
+    def _sample(self, num_samples: int) -> Float64Array: ...

@@ -3,10 +3,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import override
 
+from array_type import Float64Array
 from sklearn.neighbors import KernelDensity
 
 from ...method import DensityEstimationMethod
-from ...types import FloatArray
 from ..sampling_processor import SamplingDensityProcessor
 from .bandwidth_rule import KDEBandwidthRule
 from .kernel import KDEKernel
@@ -63,7 +63,7 @@ class KDEProcessor(SamplingDensityProcessor):
         return float(self.estimator.bandwidth_)
 
     @override
-    def _fit(self, samples: FloatArray) -> None:
+    def _fit(self, samples: Float64Array) -> None:
         if isinstance(self.bandwidth_setting, KDEBandwidthRule):
             self.estimator.bandwidth = self.bandwidth_setting.get_bandwidth(samples)
         else:
@@ -71,11 +71,11 @@ class KDEProcessor(SamplingDensityProcessor):
         _ = self.estimator.fit(samples)
 
     @override
-    def _score_samples(self, samples: FloatArray) -> FloatArray:
+    def _score_samples(self, samples: Float64Array) -> Float64Array:
         return self.estimator.score_samples(samples)
 
     @override
-    def _sample(self, num_samples: int) -> FloatArray:
+    def _sample(self, num_samples: int) -> Float64Array:
         if not self.kernel.is_sampling_supported:
             raise NotImplementedError(
                 f"sampling is not supported for the {self.kernel.value} kernel; use {KDEKernel.GAUSSIAN.value} or {KDEKernel.TOPHAT.value}"

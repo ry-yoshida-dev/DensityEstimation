@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from typing import override
 
 import numpy as np
+from array_type import Float64Array, NumericArray
 from sklearn.mixture import BayesianGaussianMixture, GaussianMixture
 
 from ...method import DensityEstimationMethod
-from ...types import FloatArray, NumericArray
 from ..sampling_processor import SamplingDensityProcessor
 from .components import MixtureComponents
 from .covariance_type import MixtureCovarianceType
@@ -105,7 +105,7 @@ class MixtureProcessor(SamplingDensityProcessor):
             num_free_parameters=self.components.num_free_parameters,
         )
 
-    def predict_component_probabilities(self, X: NumericArray) -> FloatArray:
+    def predict_component_probabilities(self, X: NumericArray) -> Float64Array:
         """
         Compute the posterior probability of each component per sample.
 
@@ -116,7 +116,7 @@ class MixtureProcessor(SamplingDensityProcessor):
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The responsibilities with shape (n_samples, n_components); each
             row sums to one.
 
@@ -132,7 +132,7 @@ class MixtureProcessor(SamplingDensityProcessor):
         return np.asarray(self.estimator.predict_proba(samples), dtype=np.float64)
 
     @override
-    def _fit(self, samples: FloatArray) -> None:
+    def _fit(self, samples: Float64Array) -> None:
         num_components = self.estimator.n_components
         if samples.shape[0] < num_components:
             raise ValueError(
@@ -141,11 +141,11 @@ class MixtureProcessor(SamplingDensityProcessor):
         _ = self.estimator.fit(samples)
 
     @override
-    def _score_samples(self, samples: FloatArray) -> FloatArray:
+    def _score_samples(self, samples: Float64Array) -> Float64Array:
         return np.asarray(self.estimator.score_samples(samples), dtype=np.float64)
 
     @override
-    def _sample(self, num_samples: int) -> FloatArray:
+    def _sample(self, num_samples: int) -> Float64Array:
         drawn, _ = self.estimator.sample(num_samples)
         permutation = np.random.default_rng(self.random_state).permutation(num_samples)
         return np.asarray(drawn, dtype=np.float64)[permutation]

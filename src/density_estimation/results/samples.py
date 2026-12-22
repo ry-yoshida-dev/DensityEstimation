@@ -3,9 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
+from array_type import Float64Array
 from numpy.typing import ArrayLike, DTypeLike, NDArray
 
-from ..types import FloatArray
 from ..validation import as_sample_matrix
 
 
@@ -16,12 +16,12 @@ class DensitySamples:
 
     Attributes
     ----------
-    samples : FloatArray
+    samples : Float64Array
         The samples as a read-only float64 array with shape
         (n_samples, n_features) owned by this instance.
     """
 
-    samples: FloatArray = field(init=False, repr=True)
+    samples: Float64Array = field(init=False, repr=True)
 
     def __init__(self, samples: ArrayLike) -> None:
         owned = as_sample_matrix(samples, name="samples").copy()
@@ -53,25 +53,25 @@ class DensitySamples:
         return np.size(self.samples, 1)
 
     @property
-    def mean(self) -> FloatArray:
+    def mean(self) -> Float64Array:
         """
         Get the sample mean.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The mean with shape (n_features,).
         """
         return np.mean(self.samples, axis=0)
 
     @property
-    def covariance(self) -> FloatArray:
+    def covariance(self) -> Float64Array:
         """
         Get the unbiased sample covariance.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The covariance with shape (n_features, n_features).
 
         Raises
@@ -86,25 +86,25 @@ class DensitySamples:
         return np.atleast_2d(np.cov(self.samples, rowvar=False))
 
     @property
-    def lower_bounds(self) -> FloatArray:
+    def lower_bounds(self) -> Float64Array:
         """
         Get the per-feature minimum.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The minimum of each feature with shape (n_features,).
         """
         return np.min(self.samples, axis=0)
 
     @property
-    def upper_bounds(self) -> FloatArray:
+    def upper_bounds(self) -> Float64Array:
         """
         Get the per-feature maximum.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The maximum of each feature with shape (n_features,).
         """
         return np.max(self.samples, axis=0)

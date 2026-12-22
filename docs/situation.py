@@ -9,18 +9,17 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
-from numpy.typing import NDArray
+from array_type import Float64Array
 
 from density_estimation import GridAxes
 
-FloatArray = NDArray[np.float64]
-Density = Callable[[FloatArray], FloatArray]
-SampleDrawer = Callable[[np.random.Generator, int], FloatArray]
+Density = Callable[[Float64Array], Float64Array]
+SampleDrawer = Callable[[np.random.Generator, int], Float64Array]
 
 
 _ELONGATED_ANGLE: float = math.radians(35.0)
 # Turns the long axis of the elongated clusters from the x-axis by 35 degrees.
-_ELONGATED_ROTATION: FloatArray = np.array(
+_ELONGATED_ROTATION: Float64Array = np.array(
     [
         [math.cos(_ELONGATED_ANGLE), -math.sin(_ELONGATED_ANGLE)],
         [math.sin(_ELONGATED_ANGLE), math.cos(_ELONGATED_ANGLE)],
@@ -30,7 +29,7 @@ _ELONGATED_ROTATION: FloatArray = np.array(
 _SKEW_SHAPE: float = 2.0
 
 
-def _normal_density(x: FloatArray, mean: float, scale: float) -> FloatArray:
+def _normal_density(x: Float64Array, mean: float, scale: float) -> Float64Array:
     standardized = (x - mean) / scale
     return np.exp(-0.5 * standardized**2) / (scale * math.sqrt(2.0 * math.pi))
 
@@ -160,7 +159,7 @@ class Situation:
             num_points=num_points,
         )
 
-    def get_l1_error(self, axes: GridAxes, estimated_densities: FloatArray) -> float:
+    def get_l1_error(self, axes: GridAxes, estimated_densities: Float64Array) -> float:
         """
         Integrate the absolute difference between an estimate and the true density.
 
@@ -170,7 +169,7 @@ class Situation:
         ----------
         axes : GridAxes
             The grid that the estimate was evaluated on.
-        estimated_densities : FloatArray
+        estimated_densities : Float64Array
             The estimate on the grid, in any shape with one value per grid point.
 
         Returns
@@ -195,11 +194,11 @@ class Situation:
         means = np.array([-3.0, 0.0, 3.5])
         scales = np.array([0.25, 1.0, 0.4])
 
-        def draw_samples(rng: np.random.Generator, num_samples: int) -> FloatArray:
+        def draw_samples(rng: np.random.Generator, num_samples: int) -> Float64Array:
             component = rng.choice(len(weights), size=num_samples, p=weights)
             return rng.normal(means[component], scales[component])[:, np.newaxis]
 
-        def density(points: FloatArray) -> FloatArray:
+        def density(points: Float64Array) -> Float64Array:
             x = points[:, 0]
             densities = np.zeros_like(x)
             for weight, mean, scale in zip(weights, means, scales, strict=True):
@@ -219,10 +218,10 @@ class Situation:
         precision = np.linalg.inv(covariance)
         normalizer = 2.0 * math.pi * math.sqrt(float(np.linalg.det(covariance)))
 
-        def draw_samples(rng: np.random.Generator, num_samples: int) -> FloatArray:
+        def draw_samples(rng: np.random.Generator, num_samples: int) -> Float64Array:
             return rng.multivariate_normal(np.zeros(2), covariance, size=num_samples)
 
-        def density(points: FloatArray) -> FloatArray:
+        def density(points: Float64Array) -> Float64Array:
             squared = np.einsum("ij,jk,ik->i", points, precision, points)
             return np.exp(-0.5 * squared) / normalizer
 
@@ -247,14 +246,14 @@ class Situation:
             - 0.5 * math.log(float(np.linalg.det(covariance)))
         )
 
-        def draw_samples(rng: np.random.Generator, num_samples: int) -> FloatArray:
+        def draw_samples(rng: np.random.Generator, num_samples: int) -> Float64Array:
             gaussian = rng.multivariate_normal(
                 np.zeros(2), covariance, size=num_samples
             )
             mixing = np.sqrt(rng.chisquare(degrees, size=num_samples) / degrees)
             return gaussian / mixing[:, np.newaxis]
 
-        def density(points: FloatArray) -> FloatArray:
+        def density(points: Float64Array) -> Float64Array:
             squared = np.einsum("ij,jk,ik->i", points, precision, points)
             return np.exp(
                 log_normalizer - 0.5 * (degrees + 2.0) * np.log1p(squared / degrees)
@@ -283,10 +282,10 @@ class Situation:
         """
         half_width = 2.0
 
-        def draw_samples(rng: np.random.Generator, num_samples: int) -> FloatArray:
+        def draw_samples(rng: np.random.Generator, num_samples: int) -> Float64Array:
             return rng.uniform(-half_width, half_width, size=(num_samples, 2))
 
-        def density(points: FloatArray) -> FloatArray:
+        def density(points: Float64Array) -> Float64Array:
             is_inside = np.all(np.abs(points) <= half_width, axis=1)
             return is_inside / (2.0 * half_width) ** 2
 
@@ -299,12 +298,12 @@ class Situation:
         """
         radius, spread = 2.0, 0.3
 
-        def draw_samples(rng: np.random.Generator, num_samples: int) -> FloatArray:
+        def draw_samples(rng: np.random.Generator, num_samples: int) -> Float64Array:
             radii = rng.normal(radius, spread, size=num_samples)
             angles = rng.uniform(0.0, 2.0 * math.pi, size=num_samples)
             return np.column_stack([radii * np.cos(angles), radii * np.sin(angles)])
 
-        def density(points: FloatArray) -> FloatArray:
+        def density(points: Float64Array) -> Float64Array:
             distances = np.maximum(np.linalg.norm(points, axis=1), 1e-12)
             # The radial density spread over the circumference at each radius.
             return _normal_density(distances, radius, spread) / (
@@ -319,10 +318,10 @@ class Situation:
         Build the 1-D standard exponential distribution, which drops to zero below 0.
         """
 
-        def draw_samples(rng: np.random.Generator, num_samples: int) -> FloatArray:
+        def draw_samples(rng: np.random.Generator, num_samples: int) -> Float64Array:
             return rng.exponential(1.0, size=(num_samples, 1))
 
-        def density(points: FloatArray) -> FloatArray:
+        def density(points: Float64Array) -> Float64Array:
             x = points[:, 0]
             return np.where(x >= 0.0, np.exp(-np.maximum(x, 0.0)), 0.0)
 
@@ -348,10 +347,10 @@ class Situation:
         Build the 1-D log-normal distribution whose logarithm is standard normal.
         """
 
-        def draw_samples(rng: np.random.Generator, num_samples: int) -> FloatArray:
+        def draw_samples(rng: np.random.Generator, num_samples: int) -> Float64Array:
             return rng.lognormal(0.0, 1.0, size=(num_samples, 1))
 
-        def density(points: FloatArray) -> FloatArray:
+        def density(points: Float64Array) -> Float64Array:
             x = np.maximum(points[:, 0], 1e-300)
             values = np.exp(-0.5 * np.log(x) ** 2) / (x * math.sqrt(2.0 * math.pi))
             return np.where(points[:, 0] > 0.0, values, 0.0)
@@ -360,7 +359,7 @@ class Situation:
 
     @classmethod
     def _skewed(
-        cls, name: str, long_scale: float, short_scale: float, rotation: FloatArray
+        cls, name: str, long_scale: float, short_scale: float, rotation: Float64Array
     ) -> Situation:
         """
         Build a 2-D cluster centered on its mean, skewed along its first axis, and then rotated.
@@ -374,12 +373,12 @@ class Situation:
             gamma_scale
         )
 
-        def draw_samples(rng: np.random.Generator, num_samples: int) -> FloatArray:
+        def draw_samples(rng: np.random.Generator, num_samples: int) -> Float64Array:
             along = rng.gamma(_SKEW_SHAPE, gamma_scale, size=num_samples) - shift
             across = rng.normal(0.0, short_scale, size=num_samples)
             return np.column_stack([along, across]) @ rotation.T
 
-        def density(points: FloatArray) -> FloatArray:
+        def density(points: Float64Array) -> Float64Array:
             local = points @ rotation
             along = local[:, 0] + shift
             positive = np.maximum(along, 1e-300)
@@ -402,10 +401,10 @@ class Situation:
             - 0.5 * math.log(degrees * math.pi)
         )
 
-        def draw_samples(rng: np.random.Generator, num_samples: int) -> FloatArray:
+        def draw_samples(rng: np.random.Generator, num_samples: int) -> Float64Array:
             return rng.standard_t(degrees, size=(num_samples, 1))
 
-        def density(points: FloatArray) -> FloatArray:
+        def density(points: Float64Array) -> Float64Array:
             x = points[:, 0]
             return np.exp(
                 log_normalizer - 0.5 * (degrees + 1.0) * np.log1p(x**2 / degrees)

@@ -26,9 +26,10 @@ from pathlib import Path
 
 import numpy as np
 from anomaly_check import AnomalyCheck
+from array_type import Float64Array
 from cluster_count_check import ClusterCountCheck, ClusterCountResult
 from cluster_situation import ClusterSituation
-from situation import FloatArray, Situation
+from situation import Situation
 from situation_errors import SituationErrors
 from tail_check import TailCheck
 
@@ -325,7 +326,7 @@ class MethodEvaluation:
     def _get_error(
         situation: Situation,
         axes: GridAxes,
-        samples: FloatArray,
+        samples: Float64Array,
         parameters: DensityParameters,
     ) -> float:
         processor = parameters.build_processor()

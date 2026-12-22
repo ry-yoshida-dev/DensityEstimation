@@ -8,7 +8,6 @@ Unified density estimation interface: parameter dataclasses build processors tha
 
 | Component | Description |
 |-----------|-------------|
-| [types.py](./types.py) | Shared type aliases (`NumericArray`, `FloatArray`, `IntegerArray`, `BoolArray`). |
 | [method.py](./method.py) | `DensityEstimationMethod` enum of available methods. |
 | [validation.py](./validation.py) | Validation of sample matrices. |
 | [grid_axes.py](./grid_axes.py) | `GridAxes`, the coordinates of an evaluation grid. |

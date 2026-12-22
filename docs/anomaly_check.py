@@ -8,7 +8,8 @@ import math
 from dataclasses import dataclass
 
 import numpy as np
-from situation import FloatArray, Situation
+from array_type import Float64Array
+from situation import Situation
 
 from density_estimation import (
     CrossValidation,
@@ -116,7 +117,7 @@ class AnomalyCheck:
 
     @staticmethod
     def _get_share(
-        samples: FloatArray,
+        samples: Float64Array,
         parameters: DensityParameters,
         rarest: set[int],
         count: int,

@@ -4,11 +4,11 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
+from array_type import Float64Array
 from numpy.typing import ArrayLike
 
 from ..method import DensityEstimationMethod
 from ..methods import DensityParameters
-from ..types import FloatArray
 
 
 @dataclass(frozen=True, eq=False)
@@ -26,14 +26,14 @@ class CandidateScore:
         The candidate's parameters.
     method : DensityEstimationMethod
         The method the parameters build.
-    held_out_log_densities : FloatArray
+    held_out_log_densities : Float64Array
         The log density of each sample, in the order of the samples, from
         the fit on the folds that exclude it. Read-only.
     """
 
     parameters: DensityParameters
     method: DensityEstimationMethod
-    held_out_log_densities: FloatArray = field(repr=False)
+    held_out_log_densities: Float64Array = field(repr=False)
 
     def __init__(
         self,

@@ -7,7 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from cluster_situation import ClusterSituation, FloatArray, IntegerArray
+from array_type import Float64Array, Int64Array
+from cluster_situation import ClusterSituation
 from sklearn.metrics import adjusted_rand_score
 
 from density_estimation import BayesianGMMParameters, GMMParameters, MixtureProcessor
@@ -108,7 +109,7 @@ class ClusterCountCheck:
             ClusterCountResult(bayesian_counts, float(np.mean(bayesian_indices))),
         )
 
-    def _fit_by_information_criterion(self, samples: FloatArray) -> MixtureProcessor:
+    def _fit_by_information_criterion(self, samples: Float64Array) -> MixtureProcessor:
         best: tuple[float, MixtureProcessor] | None = None
         for num_components in range(1, self.max_num_components + 1):
             processor = GMMParameters(num_components=num_components).build_processor()
@@ -121,7 +122,7 @@ class ClusterCountCheck:
 
     @staticmethod
     def _get_agreement(
-        processor: MixtureProcessor, samples: FloatArray, labels: IntegerArray
+        processor: MixtureProcessor, samples: Float64Array, labels: Int64Array
     ) -> float:
         predicted = processor.predict_component_probabilities(samples).argmax(axis=1)
         return float(adjusted_rand_score(labels, predicted))

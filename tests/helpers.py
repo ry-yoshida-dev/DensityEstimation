@@ -1,18 +1,17 @@
 from __future__ import annotations
 
 import numpy as np
-
-from density_estimation.types import FloatArray
+from array_type import Float64Array
 
 
 def standard_normal(
     num_samples: int = 200, num_features: int = 2, *, seed: int = 0
-) -> FloatArray:
+) -> Float64Array:
     """Return samples from a standard normal distribution."""
     return np.random.default_rng(seed).standard_normal((num_samples, num_features))
 
 
-def two_blobs(*, seed: int = 0) -> FloatArray:
+def two_blobs(*, seed: int = 0) -> Float64Array:
     """Return two well-separated 2-D Gaussian blobs."""
     rng = np.random.default_rng(seed)
     a = rng.standard_normal((60, 2))
