@@ -1,0 +1,4 @@
+method: kNN
+parameters:
+  num_neighbors: 10
+  metric: euclidean

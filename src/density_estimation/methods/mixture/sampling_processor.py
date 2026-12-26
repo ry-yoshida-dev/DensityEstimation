@@ -69,7 +69,7 @@ class MixtureProcessor(SamplingDensityProcessor):
             lower_bound=float(self.estimator.lower_bound_),
         )
 
-    def get_information_criteria(self, X: NumericArray) -> InformationCriteria:
+    def get_information_criteria(self, samples: NumericArray) -> InformationCriteria:
         """
         Compute AIC and BIC of the fitted mixture on a dataset.
 
@@ -80,7 +80,7 @@ class MixtureProcessor(SamplingDensityProcessor):
 
         Parameters
         ----------
-        X : NumericArray
+        samples : NumericArray
             The samples with shape (n_samples, n_features), usually the
             training samples.
 
@@ -88,30 +88,30 @@ class MixtureProcessor(SamplingDensityProcessor):
         -------
         InformationCriteria
             The log-likelihood, sample count, and parameter count of the
-            mixture on X.
+            mixture on the samples.
 
         Raises
         ------
         NotFittedError
             If the processor has not been fitted yet.
         ValueError
-            If X is not a non-empty finite 2-D array with the fitted number of
+            If samples is not a non-empty finite 2-D array with the fitted number of
             features.
         """
-        scores = self.score_samples(X)
+        scores = self.score_samples(samples)
         return InformationCriteria(
             log_likelihood=scores.total_log_likelihood,
             num_samples=len(scores),
             num_free_parameters=self.components.num_free_parameters,
         )
 
-    def predict_component_probabilities(self, X: NumericArray) -> Float64Array:
+    def predict_component_probabilities(self, samples: NumericArray) -> Float64Array:
         """
         Compute the posterior probability of each component per sample.
 
         Parameters
         ----------
-        X : NumericArray
+        samples : NumericArray
             The samples with shape (n_samples, n_features).
 
         Returns
@@ -125,18 +125,18 @@ class MixtureProcessor(SamplingDensityProcessor):
         NotFittedError
             If the processor has not been fitted yet.
         ValueError
-            If X is not a non-empty finite 2-D array with the fitted number of
+            If samples is not a non-empty finite 2-D array with the fitted number of
             features.
         """
-        samples = self._as_fitted_sample_matrix(X)
-        return np.asarray(self.estimator.predict_proba(samples), dtype=np.float64)
+        matrix = self._as_fitted_sample_matrix(samples)
+        return np.asarray(self.estimator.predict_proba(matrix), dtype=np.float64)
 
     @override
     def _fit(self, samples: Float64Array) -> None:
         num_components = self.estimator.n_components
         if samples.shape[0] < num_components:
             raise ValueError(
-                f"X must have at least num_components={num_components} samples, got {samples.shape[0]}"
+                f"samples must have at least num_components={num_components} samples, got {samples.shape[0]}"
             )
         _ = self.estimator.fit(samples)
 

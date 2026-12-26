@@ -3,15 +3,15 @@ from typing import override
 
 from sklearn.mixture import GaussianMixture
 
+from ...method import DensityEstimationMethod
 from ..mixture import MixtureCovarianceType, MixtureProcessor
 from ..parameter import DensityParameters
 
 
 @dataclass(frozen=True)
-class GMMParameters(DensityParameters):
+class GMMParameters(DensityParameters, method=DensityEstimationMethod.GMM):
     """
-    Parameters for scikit-learn's GaussianMixture fitted by
-    expectation-maximization.
+    Parameters for scikit-learn's GaussianMixture (expectation-maximization).
 
     Attributes
     ----------
@@ -67,7 +67,7 @@ class GMMParameters(DensityParameters):
     def build_processor(self) -> MixtureProcessor:
         estimator = GaussianMixture(
             n_components=self.num_components,
-            covariance_type=self.covariance_type.value,
+            covariance_type=self.covariance_type.scikit_learn_name,
             tol=self.convergence_tolerance,
             reg_covar=self.covariance_regularization,
             max_iter=self.max_iterations,

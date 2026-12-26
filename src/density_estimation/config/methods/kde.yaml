@@ -1,0 +1,9 @@
+method: KDE
+parameters:
+  bandwidth: scott
+  kernel: gaussian
+  algorithm: auto
+  absolute_tolerance: 0.0
+  relative_tolerance: 0.0
+  leaf_size: 40
+  random_state: 0
