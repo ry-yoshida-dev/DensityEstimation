@@ -1,0 +1,9 @@
+method: GMM
+parameters:
+  num_components: 2
+  covariance_type: full
+  convergence_tolerance: 0.001
+  covariance_regularization: 1.0e-06
+  max_iterations: 100
+  num_initializations: 1
+  random_state: 0

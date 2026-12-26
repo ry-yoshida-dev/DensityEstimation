@@ -48,7 +48,9 @@ class TestGMMProcessor(unittest.TestCase):
             processor.fit(x)
             criteria = processor.get_information_criteria(x)
             reference = GaussianMixture(
-                n_components=3, covariance_type=covariance_type.value, random_state=0
+                n_components=3,
+                covariance_type=covariance_type.scikit_learn_name,
+                random_state=0,
             ).fit(x)
             self.assertAlmostEqual(criteria.bic, reference.bic(x), places=6)
             self.assertAlmostEqual(criteria.aic, reference.aic(x), places=6)

@@ -8,28 +8,12 @@ from dataclasses import dataclass
 
 import numpy as np
 from array_type import Float64Array, Int64Array
-from cluster_situation import ClusterSituation
 from sklearn.metrics import adjusted_rand_score
 
 from density_estimation import BayesianGMMParameters, GMMParameters, MixtureProcessor
 
-
-@dataclass(frozen=True)
-class ClusterCountResult:
-    """
-    The cluster counts one approach found on every sample set, and its label agreement.
-
-    Attributes
-    ----------
-    counts : list[int]
-        The number of clusters found, one per sample set.
-    adjusted_rand_index : float
-        The adjusted Rand index against the true labels, averaged over the
-        sample sets: 1 is perfect, 0 is chance.
-    """
-
-    counts: list[int]
-    adjusted_rand_index: float
+from .cluster_count_result import ClusterCountResult
+from .cluster_situation import ClusterSituation
 
 
 @dataclass(frozen=True)

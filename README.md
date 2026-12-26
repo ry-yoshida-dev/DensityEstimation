@@ -2,7 +2,7 @@
 
 ## Overview
 
-DensityEstimation (`density_estimation`) wraps scikit-learn density estimators, plus a from-scratch k-NN estimator, behind one API: parameter dataclasses build processors with `fit`, `fit_score_samples`, `score_samples`, and `evaluate_grid`, and methods that can generate data also offer `sample`. `CrossValidation` compares methods and their settings on your own samples. Outputs are immutable result types: `DensityScores` (log-likelihoods, outliers, rankings), `DensityGrid` (mode, highest density regions, marginals), and `DensitySamples`. Everything is exported from the top-level `density_estimation` package.
+DensityEstimation (`density_estimation`) wraps scikit-learn density estimators, plus a from-scratch k-NN estimator, behind one API: parameter dataclasses build processors with `fit`, `fit_score_samples`, `score_samples`, and `evaluate_grid`, and methods that can generate data also offer `sample`. `CrossValidation` compares methods and their settings on your own samples. Every parameter dataclass and `CrossValidation` builds from a Hydra YAML section, with presets shipped in the package. Outputs are immutable result types: `DensityScores` (log-likelihoods, outliers, rankings), `DensityGrid` (mode, highest density regions, marginals), and `DensitySamples`. Everything is exported from the top-level `density_estimation` package.
 
 | Method | Parameters | `sample` | Normalized density | Extra results |
 |---|---|---|---|---|
@@ -71,30 +71,48 @@ labels = best.predict_component_probabilities(X).argmax(axis=1)
 When the flowchart ends at the Gaussian mixture on the density row, let cross-validation pick its number of components:
 
 ```python
-cross_validation = CrossValidation()
-mixtures = [
-    candidate
-    for candidate in cross_validation.get_default_candidates(X)
-    if isinstance(candidate, GMMParameters)
-]
-processor = cross_validation.compare(X, mixtures).best.parameters.build_processor()
+from density_estimation import CandidateGrid
+
+mixtures_only = CandidateGrid(is_kde_included=False, is_bayesian_gmm_included=False)
+result = CrossValidation(candidate_grid=mixtures_only).compare(X)
+processor = result.best.parameters.build_processor()
 ```
 
 When cross-validation picks among all methods and many samples lie far out, leave KDE out, since cross-validation then favors wide KDE bandwidths that blur the center:
 
 ```python
-from density_estimation import KDEParameters
-
 median = np.median(X, axis=0)
 robust_scale = 1.4826 * np.median(np.abs(X - median), axis=0)
 is_far = np.any(np.abs(X - median) > 5.0 * robust_scale, axis=1)
 if is_far.mean() >= 0.01:
-    mixtures = [
-        candidate
-        for candidate in cross_validation.get_default_candidates(X)
-        if not isinstance(candidate, KDEParameters)
-    ]
-    result = cross_validation.compare(X, mixtures)
+    result = CrossValidation(
+        candidate_grid=CandidateGrid(is_kde_included=False)
+    ).compare(X)
+```
+
+Build a method or cross-validation from a Hydra config section. [src/density_estimation/config/](src/density_estimation/config/README.md) ships a preset of every method and of cross-validation with every parameter at its default:
+
+```yaml
+density:
+  method: GMM
+  parameters:
+    num_components: 3
+selection:
+  num_folds: 10
+  candidate_grid:
+    max_num_components: 6
+```
+
+```python
+from dictconfig_handler import DictConfigHandler
+
+from density_estimation import CrossValidation, DensityEstimationMethodConfig
+
+handler = DictConfigHandler(cfg)
+processor = handler.build_dataclass(
+    DensityEstimationMethodConfig, "density"
+).build_processor()
+cross_validation = handler.build_dataclass(CrossValidation, "selection")
 ```
 
 ## Development

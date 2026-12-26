@@ -4,7 +4,6 @@ The pictures that show at a glance what a flowchart question asks about.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from enum import Enum
 
 import numpy as np
@@ -13,6 +12,7 @@ from matplotlib.axes import Axes
 from matplotlib.patches import Ellipse, Patch
 
 from .answer import Answer
+from .group import Group
 
 # What leads to an answer takes the color of that answer's arrow; everything else stays gray.
 YES_COLOR: str = Answer.YES.color
@@ -37,23 +37,6 @@ SQUARE_CENTER: tuple[float, float] = (0.3, 0.42)
 KERNEL_WIDTH: float = 0.11
 # Shares of the peak kernel density that the flat group's shading levels start at.
 KERNEL_LEVELS: tuple[float, ...] = (0.08, 0.3, 0.55, 0.8)
-
-
-@dataclass(frozen=True)
-class Group:
-    """
-    The samples of one group and whether a single Gaussian describes them.
-
-    Attributes
-    ----------
-    points : Float64Array
-        The samples, with shape (n_samples, 2).
-    is_blob : bool
-        True for a round or elongated blob, False for the flat square.
-    """
-
-    points: Float64Array
-    is_blob: bool
 
 
 class Picture(Enum):

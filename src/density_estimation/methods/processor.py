@@ -25,32 +25,32 @@ class DensityProcessor(ABC):
 
     _num_features: int | None = field(default=None, init=False, repr=False)
 
-    def fit(self, X: NumericArray) -> None:
+    def fit(self, samples: NumericArray) -> None:
         """
         Fit the density estimator.
 
         Parameters
         ----------
-        X : NumericArray
+        samples : NumericArray
             The training samples with shape (n_samples, n_features).
 
         Raises
         ------
         ValueError
-            If X is not a non-empty finite 2-D array, or violates a
+            If samples is not a non-empty finite 2-D array, or violates a
             method-specific requirement such as a minimum sample count.
         """
-        samples = as_sample_matrix(X)
-        self._fit(samples)
-        self._num_features = self._get_num_columns(samples)
+        matrix = as_sample_matrix(samples)
+        self._fit(matrix)
+        self._num_features = self._get_num_columns(matrix)
 
-    def fit_score_samples(self, X: NumericArray) -> DensityScores:
+    def fit_score_samples(self, samples: NumericArray) -> DensityScores:
         """
         Fit the density estimator and score its training samples.
 
         Parameters
         ----------
-        X : NumericArray
+        samples : NumericArray
             The training samples with shape (n_samples, n_features).
 
         Returns
@@ -63,21 +63,21 @@ class DensityProcessor(ABC):
         Raises
         ------
         ValueError
-            If X is not a non-empty finite 2-D array, or violates a
+            If samples is not a non-empty finite 2-D array, or violates a
             method-specific requirement such as a minimum sample count.
         """
-        samples = as_sample_matrix(X)
-        log_densities = self._fit_score_samples(samples)
-        self._num_features = self._get_num_columns(samples)
+        matrix = as_sample_matrix(samples)
+        log_densities = self._fit_score_samples(matrix)
+        self._num_features = self._get_num_columns(matrix)
         return DensityScores(log_densities)
 
-    def score_samples(self, X: NumericArray) -> DensityScores:
+    def score_samples(self, samples: NumericArray) -> DensityScores:
         """
         Evaluate the fitted log density at the given samples.
 
         Parameters
         ----------
-        X : NumericArray
+        samples : NumericArray
             The samples with shape (n_samples, n_features).
 
         Returns
@@ -90,10 +90,12 @@ class DensityProcessor(ABC):
         NotFittedError
             If the processor has not been fitted yet.
         ValueError
-            If X is not a non-empty finite 2-D array with the fitted number of
+            If samples is not a non-empty finite 2-D array with the fitted number of
             features.
         """
-        return DensityScores(self._score_samples(self._as_fitted_sample_matrix(X)))
+        return DensityScores(
+            self._score_samples(self._as_fitted_sample_matrix(samples))
+        )
 
     def evaluate_grid(self, axes: GridAxes) -> DensityGrid:
         """
@@ -167,14 +169,14 @@ class DensityProcessor(ABC):
             )
         return self._num_features
 
-    def _as_fitted_sample_matrix(self, X: NumericArray) -> Float64Array:
+    def _as_fitted_sample_matrix(self, samples: NumericArray) -> Float64Array:
         num_features = self.num_features
-        samples = as_sample_matrix(X)
-        if self._get_num_columns(samples) != num_features:
+        matrix = as_sample_matrix(samples)
+        if self._get_num_columns(matrix) != num_features:
             raise ValueError(
-                f"X must have {num_features} features as in fit, got {self._get_num_columns(samples)}"
+                f"samples must have {num_features} features as in fit, got {self._get_num_columns(matrix)}"
             )
-        return samples
+        return matrix
 
     @staticmethod
     def _get_num_columns(samples: Float64Array) -> int:

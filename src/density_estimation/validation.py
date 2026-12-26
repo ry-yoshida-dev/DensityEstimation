@@ -7,7 +7,7 @@ from array_type import Float64Array
 from numpy.typing import ArrayLike
 
 
-def as_sample_matrix(samples: ArrayLike, name: str = "X") -> Float64Array:
+def as_sample_matrix(samples: ArrayLike, name: str = "samples") -> Float64Array:
     """
     Convert samples to a validated float64 matrix.
 

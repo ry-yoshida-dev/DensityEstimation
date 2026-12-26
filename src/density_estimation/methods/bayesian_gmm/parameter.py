@@ -3,16 +3,18 @@ from typing import override
 
 from sklearn.mixture import BayesianGaussianMixture
 
+from ...method import DensityEstimationMethod
 from ..mixture import MixtureCovarianceType, MixtureProcessor
 from ..parameter import DensityParameters
 from .weight_prior_type import BayesianGMMWeightPriorType
 
 
 @dataclass(frozen=True)
-class BayesianGMMParameters(DensityParameters):
+class BayesianGMMParameters(
+    DensityParameters, method=DensityEstimationMethod.BAYESIAN_GMM
+):
     """
-    Parameters for scikit-learn's BayesianGaussianMixture fitted by
-    variational inference.
+    Parameters for scikit-learn's BayesianGaussianMixture (variational inference).
 
     num_components is an upper bound: the weight prior drives unneeded
     components toward zero weight, which MixtureComponents exposes through
@@ -86,7 +88,7 @@ class BayesianGMMParameters(DensityParameters):
     def build_processor(self) -> MixtureProcessor:
         estimator = BayesianGaussianMixture(
             n_components=self.num_components,
-            covariance_type=self.covariance_type.value,
+            covariance_type=self.covariance_type.scikit_learn_name,
             weight_concentration_prior_type=self.weight_prior_type.value,
             weight_concentration_prior=self.weight_concentration_prior,
             tol=self.convergence_tolerance,

@@ -1,4 +1,5 @@
 from enum import Enum
+from typing import Literal
 
 
 class MixtureCovarianceType(Enum):
@@ -11,7 +12,7 @@ class MixtureCovarianceType(Enum):
         Each component has its own general covariance matrix.
     TIED
         All components share one general covariance matrix.
-    DIAG
+    DIAGONAL
         Each component has its own diagonal covariance matrix.
     SPHERICAL
         Each component has its own single variance.
@@ -19,7 +20,7 @@ class MixtureCovarianceType(Enum):
 
     FULL = "full"
     TIED = "tied"
-    DIAG = "diag"
+    DIAGONAL = "diagonal"
     SPHERICAL = "spherical"
 
     def get_num_covariance_parameters(
@@ -46,7 +47,27 @@ class MixtureCovarianceType(Enum):
                 return num_components * symmetric_matrix_size
             case MixtureCovarianceType.TIED:
                 return symmetric_matrix_size
-            case MixtureCovarianceType.DIAG:
+            case MixtureCovarianceType.DIAGONAL:
                 return num_components * num_features
             case MixtureCovarianceType.SPHERICAL:
                 return num_components
+
+    @property
+    def scikit_learn_name(self) -> Literal["full", "tied", "diag", "spherical"]:
+        """
+        Get the name scikit-learn's mixtures use for this covariance structure.
+
+        Returns
+        -------
+        Literal["full", "tied", "diag", "spherical"]
+            The ``covariance_type`` argument of scikit-learn's mixtures.
+        """
+        match self:
+            case MixtureCovarianceType.FULL:
+                return "full"
+            case MixtureCovarianceType.TIED:
+                return "tied"
+            case MixtureCovarianceType.DIAGONAL:
+                return "diag"
+            case MixtureCovarianceType.SPHERICAL:
+                return "spherical"

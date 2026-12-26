@@ -24,7 +24,7 @@ class MixtureComponents:
     covariances : Float64Array
         The read-only covariances in the layout of ``covariance_type``:
         (n_components, n_features, n_features) for FULL, (n_features,
-        n_features) for TIED, (n_components, n_features) for DIAG, and
+        n_features) for TIED, (n_components, n_features) for DIAGONAL, and
         (n_components,) for SPHERICAL.
     covariance_type : MixtureCovarianceType
         The covariance structure.
@@ -91,7 +91,7 @@ class MixtureComponents:
                 return (num_components, num_features, num_features)
             case MixtureCovarianceType.TIED:
                 return (num_features, num_features)
-            case MixtureCovarianceType.DIAG:
+            case MixtureCovarianceType.DIAGONAL:
                 return (num_components, num_features)
             case MixtureCovarianceType.SPHERICAL:
                 return (num_components,)
@@ -156,7 +156,7 @@ class MixtureComponents:
                     self.covariances,
                     (self.num_components, self.num_features, self.num_features),
                 ).copy()
-            case MixtureCovarianceType.DIAG:
+            case MixtureCovarianceType.DIAGONAL:
                 return self.covariances[:, :, np.newaxis] * identity
             case MixtureCovarianceType.SPHERICAL:
                 return self.covariances[:, np.newaxis, np.newaxis] * identity

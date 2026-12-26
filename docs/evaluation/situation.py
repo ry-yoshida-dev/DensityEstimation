@@ -29,11 +29,6 @@ _ELONGATED_ROTATION: Float64Array = np.array(
 _SKEW_SHAPE: float = 2.0
 
 
-def _normal_density(x: Float64Array, mean: float, scale: float) -> Float64Array:
-    standardized = (x - mean) / scale
-    return np.exp(-0.5 * standardized**2) / (scale * math.sqrt(2.0 * math.pi))
-
-
 @dataclass(frozen=True)
 class Situation:
     """
@@ -185,6 +180,11 @@ class Situation:
             np.sum(np.abs(estimated_densities.ravel() - true_densities)) * cell_volume
         )
 
+    @staticmethod
+    def _get_normal_density(x: Float64Array, mean: float, scale: float) -> Float64Array:
+        standardized = (x - mean) / scale
+        return np.exp(-0.5 * standardized**2) / (scale * math.sqrt(2.0 * math.pi))
+
     @classmethod
     def unequal_modes(cls) -> Situation:
         """
@@ -202,7 +202,9 @@ class Situation:
             x = points[:, 0]
             densities = np.zeros_like(x)
             for weight, mean, scale in zip(weights, means, scales, strict=True):
-                densities += weight * _normal_density(x, float(mean), float(scale))
+                densities += weight * Situation._get_normal_density(
+                    x, float(mean), float(scale)
+                )
             return densities
 
         return cls("Unequal modes (1-D)", 1, draw_samples, density, -5.0, 6.0)
@@ -306,7 +308,7 @@ class Situation:
         def density(points: Float64Array) -> Float64Array:
             distances = np.maximum(np.linalg.norm(points, axis=1), 1e-12)
             # The radial density spread over the circumference at each radius.
-            return _normal_density(distances, radius, spread) / (
+            return Situation._get_normal_density(distances, radius, spread) / (
                 2.0 * math.pi * distances
             )
 
@@ -387,7 +389,7 @@ class Situation:
                 - positive / gamma_scale
                 - log_gamma_normalizer
             )
-            return np.where(along > 0.0, gamma, 0.0) * _normal_density(
+            return np.where(along > 0.0, gamma, 0.0) * Situation._get_normal_density(
                 local[:, 1], 0.0, short_scale
             )
 

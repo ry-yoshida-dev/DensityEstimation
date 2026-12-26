@@ -1,13 +1,14 @@
 from dataclasses import dataclass
 from typing import override
 
+from ...method import DensityEstimationMethod
 from ..parameter import DensityParameters
 from .metric import KNNMetric
 from .processor import KNNProcessor
 
 
 @dataclass(frozen=True)
-class KNNParameters(DensityParameters):
+class KNNParameters(DensityParameters, method=DensityEstimationMethod.KNN):
     """
     Parameters for k-nearest neighbor density estimation.
 
