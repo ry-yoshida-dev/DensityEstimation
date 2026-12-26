@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T12:11:13.778878Z"
+exclude-newer = "2026-12-19T12:11:14.021052Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -135,7 +135,7 @@ wheels = [
 
 [[package]]
 name = "density-estimation"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
