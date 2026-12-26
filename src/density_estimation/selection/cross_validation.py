@@ -29,14 +29,14 @@ class CrossValidation:
     ----------
     num_folds : int
         The number of folds, at least 2.
-    seed : int
+    random_state : int
         The seed that shuffles the samples into folds.
     candidate_grid : CandidateGrid
         The candidates compared when none are given.
     """
 
     num_folds: int = 5
-    seed: int = 0
+    random_state: int = 0
     candidate_grid: CandidateGrid = field(default_factory=CandidateGrid)
 
     def __post_init__(self) -> None:
@@ -119,7 +119,7 @@ class CrossValidation:
         return self.candidate_grid.build_candidates(matrix, num_training_samples)
 
     def _get_folds(self, num_samples: int) -> list[Int64Array]:
-        order = np.random.default_rng(self.seed).permutation(num_samples)
+        order = np.random.default_rng(self.random_state).permutation(num_samples)
         return [fold.astype(np.int64) for fold in np.array_split(order, self.num_folds)]
 
     @staticmethod

@@ -76,8 +76,8 @@ class TestCrossValidation(unittest.TestCase):
     def test_is_deterministic_for_a_seed(self) -> None:
         x = standard_normal()
         candidates = [KDEParameters(bandwidth=0.3), GMMParameters(num_components=1)]
-        first = CrossValidation(seed=3).compare(x, candidates)
-        second = CrossValidation(seed=3).compare(x, candidates)
+        first = CrossValidation(random_state=3).compare(x, candidates)
+        second = CrossValidation(random_state=3).compare(x, candidates)
         self.assertTrue(
             np.array_equal(
                 first.best.held_out_log_densities, second.best.held_out_log_densities
