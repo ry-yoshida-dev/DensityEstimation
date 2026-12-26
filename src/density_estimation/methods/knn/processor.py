@@ -56,7 +56,7 @@ class KNNProcessor(DensityProcessor):
         num_samples = len(samples)
         if num_samples < self.num_neighbors:
             raise ValueError(
-                f"X must have at least num_neighbors={self.num_neighbors} samples, got {num_samples}"
+                f"samples must have at least num_neighbors={self.num_neighbors} samples, got {num_samples}"
             )
         self._neighbors = NearestNeighbors(
             n_neighbors=self.num_neighbors, metric=self.metric.value
@@ -75,10 +75,10 @@ class KNNProcessor(DensityProcessor):
         num_samples = len(samples)
         if num_samples <= self.num_neighbors:
             raise ValueError(
-                f"X must have more than num_neighbors={self.num_neighbors} samples to exclude each sample from its own neighbors, got {num_samples}"
+                f"samples must have more than num_neighbors={self.num_neighbors} samples to exclude each sample from its own neighbors, got {num_samples}"
             )
         self._fit(samples)
-        # Querying without X makes scikit-learn exclude each sample itself.
+        # Querying without samples makes scikit-learn exclude each sample itself.
         distances, _ = self._get_neighbors().kneighbors()
         return self._to_log_densities(
             distances[:, -1], num_samples - 1, self._get_num_columns(samples)

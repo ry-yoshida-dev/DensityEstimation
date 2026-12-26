@@ -47,7 +47,7 @@ class CrossValidation:
 
     def compare(
         self,
-        X: NumericArray,
+        samples: NumericArray,
         candidates: Sequence[DensityParameters] | None = None,
     ) -> CrossValidationResult:
         """
@@ -55,10 +55,10 @@ class CrossValidation:
 
         Parameters
         ----------
-        X : NumericArray
+        samples : NumericArray
             The samples with shape (n_samples, n_features).
         candidates : Sequence[DensityParameters] | None
-            The parameters to compare. None uses get_default_candidates(X).
+            The parameters to compare. None uses get_default_candidates(samples).
 
         Returns
         -------
@@ -68,17 +68,17 @@ class CrossValidation:
         Raises
         ------
         ValueError
-            If X is not a finite 2-D array with at least two samples per
+            If samples is not a finite 2-D array with at least two samples per
             fold, if candidates is empty, or if a candidate is not normalized.
         """
-        samples = as_sample_matrix(X)
-        num_samples = len(samples)
+        matrix = as_sample_matrix(samples)
+        num_samples = len(matrix)
         if num_samples < 2 * self.num_folds:
             raise ValueError(
-                f"X must have at least {2 * self.num_folds} samples for {self.num_folds} folds, got {num_samples}"
+                f"samples must have at least {2 * self.num_folds} samples for {self.num_folds} folds, got {num_samples}"
             )
         resolved = (
-            self.get_default_candidates(samples) if candidates is None else candidates
+            self.get_default_candidates(matrix) if candidates is None else candidates
         )
         if not resolved:
             raise ValueError("candidates must not be empty")
@@ -88,11 +88,11 @@ class CrossValidation:
                     f"{parameters.label} is not normalized, so held-out log-likelihood cannot compare it"
                 )
         folds = self._get_folds(num_samples)
-        scores = [self._score(samples, folds, parameters) for parameters in resolved]
+        scores = [self._score(matrix, folds, parameters) for parameters in resolved]
         scores.sort(key=lambda score: score.mean_log_likelihood, reverse=True)
         return CrossValidationResult(tuple(scores), num_samples)
 
-    def get_default_candidates(self, X: NumericArray) -> list[DensityParameters]:
+    def get_default_candidates(self, samples: NumericArray) -> list[DensityParameters]:
         """
         Build candidates that cover the usual range of each normalized method.
 
@@ -106,7 +106,7 @@ class CrossValidation:
 
         Parameters
         ----------
-        X : NumericArray
+        samples : NumericArray
             The samples with shape (n_samples, n_features).
 
         Returns
@@ -117,17 +117,17 @@ class CrossValidation:
         Raises
         ------
         ValueError
-            If X is not a finite 2-D array with at least two samples per
+            If samples is not a finite 2-D array with at least two samples per
             fold, or every feature is constant.
         """
-        samples = as_sample_matrix(X)
-        if len(samples) < 2 * self.num_folds:
+        matrix = as_sample_matrix(samples)
+        if len(matrix) < 2 * self.num_folds:
             raise ValueError(
-                f"X must have at least {2 * self.num_folds} samples for {self.num_folds} folds, got {len(samples)}"
+                f"samples must have at least {2 * self.num_folds} samples for {self.num_folds} folds, got {len(matrix)}"
             )
-        scott = KDEBandwidthRule.SCOTT.get_bandwidth(samples)
+        scott = KDEBandwidthRule.SCOTT.get_bandwidth(matrix)
         # The smallest training set must have more samples than components.
-        num_training = len(samples) - math.ceil(len(samples) / self.num_folds)
+        num_training = len(matrix) - math.ceil(len(matrix) / self.num_folds)
         max_num_components = min(10, num_training - 1)
         candidates: list[DensityParameters] = [
             KDEParameters(bandwidth=scott * float(factor))
