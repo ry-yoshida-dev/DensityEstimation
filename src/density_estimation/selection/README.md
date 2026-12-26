@@ -8,7 +8,8 @@ Chooses a method and its parameters for given samples by cross-validated held-ou
 
 | Component | Description |
 |-----------|-------------|
-| [cross_validation.py](./cross_validation.py) | `CrossValidation`, which scores candidate parameters on held-out folds and builds default candidates. |
+| [cross_validation.py](./cross_validation.py) | `CrossValidation`, which scores candidate parameters on held-out folds. |
+| [candidate_grid.py](./candidate_grid.py) | `CandidateGrid`, the default candidates of each normalized method. |
 | [candidate_score.py](./candidate_score.py) | `CandidateScore`, one candidate's held-out log density per sample. |
 | [result.py](./result.py) | `CrossValidationResult`, the ranking, the best candidate per method, and the candidates tied with the best. |
 

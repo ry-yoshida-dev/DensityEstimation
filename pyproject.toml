@@ -19,13 +19,19 @@ classifiers = [
 ]
 dependencies = [
     "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@9000dfb88da405c2bff976895afdfff6a76096b4",
+    "dataclass-initializer @ git+https://github.com/ry-yoshida-dev/DataclassInitializer.git@2d80f056935ae545f61230bdefd7dbf47382bf65",
+    "dictconfig-handler @ git+https://github.com/ry-yoshida-dev/DictConfigHandler.git@96b0b584648362812e3e9eb847f93c3fbbb1a67f",
     "numpy>=2.2",
+    "omegaconf>=2.3",
     "scikit-learn>=1.3",
 ]
 
 [project.urls]
 Homepage = "https://github.com/ry-yoshida-dev/DensityEstimation"
 "Bug Tracker" = "https://github.com/ry-yoshida-dev/DensityEstimation/issues"
+
+[tool.setuptools.package-data]
+density_estimation = ["config/*/*.yaml"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

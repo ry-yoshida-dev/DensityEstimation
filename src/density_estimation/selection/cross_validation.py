@@ -2,19 +2,14 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 from array_type import Float64Array, Int64Array, NumericArray
 
-from ..methods import (
-    BayesianGMMParameters,
-    DensityParameters,
-    GMMParameters,
-    KDEBandwidthRule,
-    KDEParameters,
-)
+from ..methods import DensityParameters
 from ..validation import as_sample_matrix
+from .candidate_grid import CandidateGrid
 from .candidate_score import CandidateScore
 from .result import CrossValidationResult
 
@@ -36,10 +31,13 @@ class CrossValidation:
         The number of folds, at least 2.
     seed : int
         The seed that shuffles the samples into folds.
+    candidate_grid : CandidateGrid
+        The candidates compared when none are given.
     """
 
     num_folds: int = 5
     seed: int = 0
+    candidate_grid: CandidateGrid = field(default_factory=CandidateGrid)
 
     def __post_init__(self) -> None:
         if self.num_folds < 2:
@@ -94,15 +92,7 @@ class CrossValidation:
 
     def get_default_candidates(self, samples: NumericArray) -> list[DensityParameters]:
         """
-        Build candidates that cover the usual range of each normalized method.
-
-        - KDE: 11 bandwidths from 1/16 to 2 times Scott's rule, log-spaced.
-          Scott's rule oversmooths data with several modes, so most of the
-          range lies below it.
-        - Gaussian mixture: 1 to 10 components with full covariances, fewer
-          when the training folds are small.
-        - Bayesian Gaussian mixture: up to 10 components, which switches off
-          the ones it does not need.
+        Build the candidates of ``candidate_grid`` for the given samples.
 
         Parameters
         ----------
@@ -125,20 +115,8 @@ class CrossValidation:
             raise ValueError(
                 f"samples must have at least {2 * self.num_folds} samples for {self.num_folds} folds, got {len(matrix)}"
             )
-        scott = KDEBandwidthRule.SCOTT.get_bandwidth(matrix)
-        # The smallest training set must have more samples than components.
-        num_training = len(matrix) - math.ceil(len(matrix) / self.num_folds)
-        max_num_components = min(10, num_training - 1)
-        candidates: list[DensityParameters] = [
-            KDEParameters(bandwidth=scott * float(factor))
-            for factor in np.geomspace(1.0 / 16.0, 2.0, 11)
-        ]
-        candidates.extend(
-            GMMParameters(num_components=num_components)
-            for num_components in range(1, max_num_components + 1)
-        )
-        candidates.append(BayesianGMMParameters(num_components=max_num_components))
-        return candidates
+        num_training_samples = len(matrix) - math.ceil(len(matrix) / self.num_folds)
+        return self.candidate_grid.build_candidates(matrix, num_training_samples)
 
     def _get_folds(self, num_samples: int) -> list[Int64Array]:
         order = np.random.default_rng(self.seed).permutation(num_samples)
@@ -149,11 +127,10 @@ class CrossValidation:
         samples: Float64Array, folds: list[Int64Array], parameters: DensityParameters
     ) -> CandidateScore:
         held_out_log_densities = np.empty(len(samples))
-        method = parameters.build_processor().method
         for fold in folds:
             processor = parameters.build_processor()
             processor.fit(np.delete(samples, fold, axis=0))
             held_out_log_densities[fold] = processor.score_samples(
                 samples[fold]
             ).log_densities
-        return CandidateScore(parameters, method, held_out_log_densities)
+        return CandidateScore(parameters, held_out_log_densities)

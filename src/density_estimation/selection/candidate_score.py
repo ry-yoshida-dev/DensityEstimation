@@ -24,21 +24,17 @@ class CandidateScore:
     ----------
     parameters : DensityParameters
         The candidate's parameters.
-    method : DensityEstimationMethod
-        The method the parameters build.
     held_out_log_densities : Float64Array
         The log density of each sample, in the order of the samples, from
         the fit on the folds that exclude it. Read-only.
     """
 
     parameters: DensityParameters
-    method: DensityEstimationMethod
     held_out_log_densities: Float64Array = field(repr=False)
 
     def __init__(
         self,
         parameters: DensityParameters,
-        method: DensityEstimationMethod,
         held_out_log_densities: ArrayLike,
     ) -> None:
         owned = np.array(held_out_log_densities, dtype=np.float64).ravel()
@@ -48,8 +44,19 @@ class CandidateScore:
             raise ValueError("held_out_log_densities must not contain NaN")
         owned.setflags(write=False)
         object.__setattr__(self, "parameters", parameters)
-        object.__setattr__(self, "method", method)
         object.__setattr__(self, "held_out_log_densities", owned)
+
+    @property
+    def method(self) -> DensityEstimationMethod:
+        """
+        Get the method of the candidate's parameters.
+
+        Returns
+        -------
+        DensityEstimationMethod
+            The method the parameters build.
+        """
+        return self.parameters.method
 
     @property
     def mean_log_likelihood(self) -> float:

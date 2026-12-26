@@ -1,5 +1,6 @@
 from .grid_axes import GridAxes
 from .method import DensityEstimationMethod
+from .method_config import DensityEstimationMethodConfig
 from .methods import (
     BayesianGMMParameters,
     BayesianGMMWeightPriorType,
@@ -21,15 +22,22 @@ from .methods import (
     SamplingDensityProcessor,
 )
 from .results import DensityGrid, DensitySamples, DensityScores
-from .selection import CandidateScore, CrossValidation, CrossValidationResult
+from .selection import (
+    CandidateGrid,
+    CandidateScore,
+    CrossValidation,
+    CrossValidationResult,
+)
 
 __all__ = [
     "BayesianGMMParameters",
     "BayesianGMMWeightPriorType",
+    "CandidateGrid",
     "CandidateScore",
     "CrossValidation",
     "CrossValidationResult",
     "DensityEstimationMethod",
+    "DensityEstimationMethodConfig",
     "DensityGrid",
     "DensityParameters",
     "DensityProcessor",

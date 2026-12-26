@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
+
+from ..method import DensityEstimationMethod
 
 if TYPE_CHECKING:
     from .processor import DensityProcessor
@@ -10,7 +12,43 @@ if TYPE_CHECKING:
 class DensityParameters(ABC):
     """
     Base class for density estimation parameters that build a processor.
+
+    Each concrete subclass names its method in the class statement, such as
+    ``class KDEParameters(DensityParameters, method=DensityEstimationMethod.KDE)``,
+    which registers it so that the method's parameter type can be looked up.
+
+    Attributes
+    ----------
+    method : DensityEstimationMethod
+        The method these parameters configure.
     """
+
+    method: ClassVar[DensityEstimationMethod]
+    _types: ClassVar[dict[DensityEstimationMethod, type[DensityParameters]]] = {}
+
+    def __init_subclass__(cls, *, method: DensityEstimationMethod) -> None:
+        super().__init_subclass__()
+        if method in DensityParameters._types:
+            raise TypeError(f"{method.value} already has parameters")
+        cls.method = method
+        DensityParameters._types[method] = cls
+
+    @staticmethod
+    def type_of(method: DensityEstimationMethod) -> type[DensityParameters]:
+        """
+        Get the parameter type of a method.
+
+        Parameters
+        ----------
+        method : DensityEstimationMethod
+            The method.
+
+        Returns
+        -------
+        type[DensityParameters]
+            The registered parameter type.
+        """
+        return DensityParameters._types[method]
 
     @property
     @abstractmethod

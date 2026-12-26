@@ -4,6 +4,7 @@ from typing import override
 
 from sklearn.neighbors import KernelDensity
 
+from ...method import DensityEstimationMethod
 from ..parameter import DensityParameters
 from .algorithm import KDEAlgorithm
 from .bandwidth_rule import KDEBandwidthRule
@@ -12,7 +13,7 @@ from .sampling_processor import KDEProcessor
 
 
 @dataclass(frozen=True)
-class KDEParameters(DensityParameters):
+class KDEParameters(DensityParameters, method=DensityEstimationMethod.KDE):
     """
     Parameters for scikit-learn's KernelDensity.
 

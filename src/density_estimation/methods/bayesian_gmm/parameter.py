@@ -3,13 +3,16 @@ from typing import override
 
 from sklearn.mixture import BayesianGaussianMixture
 
+from ...method import DensityEstimationMethod
 from ..mixture import MixtureCovarianceType, MixtureProcessor
 from ..parameter import DensityParameters
 from .weight_prior_type import BayesianGMMWeightPriorType
 
 
 @dataclass(frozen=True)
-class BayesianGMMParameters(DensityParameters):
+class BayesianGMMParameters(
+    DensityParameters, method=DensityEstimationMethod.BAYESIAN_GMM
+):
     """
     Parameters for scikit-learn's BayesianGaussianMixture (variational inference).
 

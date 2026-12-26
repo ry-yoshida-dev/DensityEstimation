@@ -1,0 +1,11 @@
+method: BayesianGMM
+parameters:
+  num_components: 10
+  covariance_type: full
+  weight_prior_type: dirichlet_process
+  weight_concentration_prior: null
+  convergence_tolerance: 0.001
+  covariance_regularization: 1.0e-06
+  max_iterations: 100
+  num_initializations: 1
+  random_state: 0

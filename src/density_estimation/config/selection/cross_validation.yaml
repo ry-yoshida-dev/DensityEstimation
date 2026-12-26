@@ -1,0 +1,11 @@
+num_folds: 5
+seed: 0
+candidate_grid:
+  num_bandwidths: 11
+  min_bandwidth_factor: 0.0625
+  max_bandwidth_factor: 2.0
+  bandwidth_rule: scott
+  max_num_components: 10
+  is_kde_included: true
+  is_gmm_included: true
+  is_bayesian_gmm_included: true

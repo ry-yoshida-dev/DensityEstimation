@@ -7,6 +7,7 @@ import numpy as np
 
 from density_estimation import (
     BayesianGMMParameters,
+    CandidateGrid,
     CandidateScore,
     CrossValidation,
     CrossValidationResult,
@@ -122,9 +123,69 @@ class TestCrossValidation(unittest.TestCase):
             _ = CrossValidation().compare(standard_normal(), [KNNParameters()])
 
 
+class TestCandidateGrid(unittest.TestCase):
+    def test_settings_shape_the_candidates(self) -> None:
+        grid = CandidateGrid(
+            num_bandwidths=3,
+            min_bandwidth_factor=0.5,
+            max_bandwidth_factor=2.0,
+            max_num_components=4,
+            is_bayesian_gmm_included=False,
+        )
+        x = standard_normal()
+        candidates = grid.build_candidates(x, num_training_samples=160)
+        scott = KDEBandwidthRule.SCOTT.get_bandwidth(x)
+        bandwidths: list[float] = []
+        for candidate in candidates:
+            if isinstance(candidate, KDEParameters):
+                assert isinstance(candidate.bandwidth, float)
+                bandwidths.append(candidate.bandwidth)
+        for bandwidth, factor in zip(bandwidths, (0.5, 1.0, 2.0), strict=True):
+            self.assertAlmostEqual(bandwidth, factor * scott)
+        self.assertEqual(
+            [
+                candidate.num_components
+                for candidate in candidates
+                if isinstance(candidate, GMMParameters)
+            ],
+            [1, 2, 3, 4],
+        )
+        self.assertFalse(
+            any(
+                isinstance(candidate, BayesianGMMParameters) for candidate in candidates
+            )
+        )
+
+    def test_excluding_kde_leaves_only_mixtures(self) -> None:
+        candidates = CrossValidation(
+            candidate_grid=CandidateGrid(is_kde_included=False)
+        ).get_default_candidates(standard_normal())
+        self.assertFalse(
+            any(isinstance(candidate, KDEParameters) for candidate in candidates)
+        )
+
+    def test_rejects_invalid_settings(self) -> None:
+        with self.assertRaises(ValueError):
+            _ = CandidateGrid(num_bandwidths=0)
+        with self.assertRaises(ValueError):
+            _ = CandidateGrid(min_bandwidth_factor=0.0)
+        with self.assertRaises(ValueError):
+            _ = CandidateGrid(min_bandwidth_factor=2.0, max_bandwidth_factor=1.0)
+        with self.assertRaises(ValueError):
+            _ = CandidateGrid(max_num_components=0)
+        with self.assertRaises(ValueError):
+            _ = CandidateGrid(
+                is_kde_included=False,
+                is_gmm_included=False,
+                is_bayesian_gmm_included=False,
+            )
+        with self.assertRaises(ValueError):
+            _ = CandidateGrid().build_candidates(standard_normal(), 1)
+
+
 class TestCrossValidationResult(unittest.TestCase):
     def _score(self, values: list[float]) -> CandidateScore:
-        return CandidateScore(KDEParameters(), DensityEstimationMethod.KDE, values)
+        return CandidateScore(KDEParameters(), values)
 
     def test_tie_uses_sample_by_sample_gap(self) -> None:
         best = self._score([0.0, -1.0, -2.0, -3.0])

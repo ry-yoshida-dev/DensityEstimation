@@ -3,12 +3,13 @@ from typing import override
 
 from sklearn.mixture import GaussianMixture
 
+from ...method import DensityEstimationMethod
 from ..mixture import MixtureCovarianceType, MixtureProcessor
 from ..parameter import DensityParameters
 
 
 @dataclass(frozen=True)
-class GMMParameters(DensityParameters):
+class GMMParameters(DensityParameters, method=DensityEstimationMethod.GMM):
     """
     Parameters for scikit-learn's GaussianMixture (expectation-maximization).
 
