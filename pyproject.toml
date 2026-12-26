@@ -18,9 +18,9 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@v0.1.0",
-    "dataclass-initializer @ git+https://github.com/ry-yoshida-dev/DataclassInitializer.git@v0.2.0",
-    "dictconfig-handler @ git+https://github.com/ry-yoshida-dev/DictConfigHandler.git@auto-refactoring",
+    "array-type>=0.1.0",
+    "dataclass-initializer>=0.2.0",
+    "dictconfig-handler>=0.2.0",
     "numpy>=2.2",
     "omegaconf>=2.3",
     "scikit-learn>=1.3",
@@ -80,3 +80,8 @@ exclude-newer-package = {array-type = false, dataclass-initializer = false, dict
 [[tool.uv.index]]
 name = "ry-yoshida-dev"
 url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+
+[tool.uv.sources]
+array-type = {index = "ry-yoshida-dev"}
+dataclass-initializer = {index = "ry-yoshida-dev"}
+dictconfig-handler = {index = "ry-yoshida-dev"}
