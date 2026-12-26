@@ -11,8 +11,7 @@ from .weight_prior_type import BayesianGMMWeightPriorType
 @dataclass(frozen=True)
 class BayesianGMMParameters(DensityParameters):
     """
-    Parameters for scikit-learn's BayesianGaussianMixture fitted by
-    variational inference.
+    Parameters for scikit-learn's BayesianGaussianMixture (variational inference).
 
     num_components is an upper bound: the weight prior drives unneeded
     components toward zero weight, which MixtureComponents exposes through

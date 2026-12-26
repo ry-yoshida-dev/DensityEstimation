@@ -10,8 +10,7 @@ from ..parameter import DensityParameters
 @dataclass(frozen=True)
 class GMMParameters(DensityParameters):
     """
-    Parameters for scikit-learn's GaussianMixture fitted by
-    expectation-maximization.
+    Parameters for scikit-learn's GaussianMixture (expectation-maximization).
 
     Attributes
     ----------
