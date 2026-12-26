@@ -9,7 +9,6 @@ from dataclasses import dataclass
 
 import numpy as np
 from array_type import Float64Array
-from situation import Situation
 
 from density_estimation import (
     CrossValidation,
@@ -18,25 +17,8 @@ from density_estimation import (
     KNNParameters,
 )
 
-
-@dataclass(frozen=True)
-class AnomalyResult:
-    """
-    The share of truly rarest samples each approach flags, averaged over the sample sets.
-
-    Attributes
-    ----------
-    tuned : dict[DensityEstimationMethod, float]
-        Each normalized method at the candidate cross-validation ranks highest within it.
-    knn : float
-        k-NN at its default number of neighbors.
-    picked : float
-        The candidate cross-validation ranks first overall.
-    """
-
-    tuned: dict[DensityEstimationMethod, float]
-    knn: float
-    picked: float
+from .anomaly_result import AnomalyResult
+from .situation import Situation
 
 
 @dataclass(frozen=True)
