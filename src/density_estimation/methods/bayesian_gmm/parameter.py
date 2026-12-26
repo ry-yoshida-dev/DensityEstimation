@@ -85,7 +85,7 @@ class BayesianGMMParameters(DensityParameters):
     def build_processor(self) -> MixtureProcessor:
         estimator = BayesianGaussianMixture(
             n_components=self.num_components,
-            covariance_type=self.covariance_type.value,
+            covariance_type=self.covariance_type.scikit_learn_name,
             weight_concentration_prior_type=self.weight_prior_type.value,
             weight_concentration_prior=self.weight_concentration_prior,
             tol=self.convergence_tolerance,

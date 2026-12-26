@@ -32,7 +32,7 @@ class TestMixtureComponents(unittest.TestCase):
         np.testing.assert_allclose(
             spherical.full_covariances[1, :, :], [[3.0, 0.0], [0.0, 3.0]]
         )
-        diag = build(MixtureCovarianceType.DIAG, [[1.0, 2.0], [3.0, 4.0]])
+        diag = build(MixtureCovarianceType.DIAGONAL, [[1.0, 2.0], [3.0, 4.0]])
         np.testing.assert_allclose(
             diag.full_covariances[0, :, :], [[1.0, 0.0], [0.0, 2.0]]
         )

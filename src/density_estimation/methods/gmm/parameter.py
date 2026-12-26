@@ -66,7 +66,7 @@ class GMMParameters(DensityParameters):
     def build_processor(self) -> MixtureProcessor:
         estimator = GaussianMixture(
             n_components=self.num_components,
-            covariance_type=self.covariance_type.value,
+            covariance_type=self.covariance_type.scikit_learn_name,
             tol=self.convergence_tolerance,
             reg_covar=self.covariance_regularization,
             max_iter=self.max_iterations,

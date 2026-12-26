@@ -34,8 +34,8 @@ class TestParameterLabels(unittest.TestCase):
         )
         self.assertEqual(GMMParameters(num_components=1).label, "GMM, 1 component")
         self.assertEqual(
-            GMMParameters(covariance_type=MixtureCovarianceType.DIAG).label,
-            "GMM, 2 components, diag covariance",
+            GMMParameters(covariance_type=MixtureCovarianceType.DIAGONAL).label,
+            "GMM, 2 components, diagonal covariance",
         )
         self.assertEqual(
             BayesianGMMParameters().label, "Bayesian GMM, up to 10 components"
