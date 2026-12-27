@@ -1,11 +1,11 @@
-from .candidate_grid import CandidateGrid
+from .candidate_builder import CandidateBuilder
 from .candidate_score import CandidateScore
-from .cross_validation import CrossValidation
+from .cross_validator import CrossValidator
 from .result import CrossValidationResult
 
 __all__ = [
-    "CandidateGrid",
+    "CandidateBuilder",
     "CandidateScore",
-    "CrossValidation",
     "CrossValidationResult",
+    "CrossValidator",
 ]

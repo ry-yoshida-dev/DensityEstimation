@@ -2,7 +2,7 @@
 
 ## Overview
 
-How close `CrossValidation().compare(X)` gets to the true density. For each situation and sample size, 5 sample sets are drawn, and each estimate is scored by its L1 error against the true density, integrated over a window around the data: 0 is exact, 2 is disjoint. The numbers are averages over the sample sets. [evaluate_methods.py](evaluate_methods.py) writes this file.
+How close `CrossValidator().compare(X)` gets to the true density. For each situation and sample size, 5 sample sets are drawn, and each estimate is scored by its L1 error against the true density, integrated over a window around the data: 0 is exact, 2 is disjoint. The numbers are averages over the sample sets. [evaluate_methods.py](evaluate_methods.py) writes this file.
 
 - Method columns: the error of the method's candidate ranked highest by cross-validation, then, in parentheses, the lowest error over its candidates, which needs the true density. Bold marks the lowest tuned error of the row.
 - CV pick: the error of the candidate cross-validation ranks first overall, then on how many sample sets its method is the one with the lowest tuned error.

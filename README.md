@@ -2,7 +2,7 @@
 
 ## Overview
 
-DensityEstimation (`density_estimation`) wraps scikit-learn density estimators, plus a from-scratch k-NN estimator, behind one API: parameter dataclasses build processors with `fit`, `fit_score_samples`, `score_samples`, and `evaluate_grid`, and methods that can generate data also offer `sample`. `CrossValidation` compares methods and their settings on your own samples. Every parameter dataclass and `CrossValidation` builds from a Hydra YAML section, with presets shipped in the package. Outputs are immutable result types: `DensityScores` (log-likelihoods, outliers, rankings), `DensityGrid` (mode, highest density regions, marginals), and `DensitySamples`. Everything is exported from the top-level `density_estimation` package.
+DensityEstimation (`density_estimation`) wraps scikit-learn density estimators, plus a from-scratch k-NN estimator, behind one API: parameter dataclasses build processors with `fit`, `fit_score_samples`, `score_samples`, and `evaluate_grid`, and methods that can generate data also offer `sample`. `CrossValidator` compares methods and their settings on your own samples. Every parameter dataclass and `CrossValidator` builds from a Hydra YAML section, with presets shipped in the package. Outputs are immutable result types: `DensityScores` (log-likelihoods, outliers, rankings), `DensityGrid` (mode, highest density regions, marginals), and `DensitySamples`. Everything is exported from the top-level `density_estimation` package.
 
 | Method | Parameters | `sample` | Normalized density | Extra results |
 |---|---|---|---|---|
@@ -30,14 +30,14 @@ Let cross-validation pick the method and its setting, then use the winner:
 ```python
 import numpy as np
 
-from density_estimation import CrossValidation, GridAxes
+from density_estimation import CrossValidator, GridAxes
 
 rng = np.random.default_rng(0)
 X = np.vstack(
     [rng.standard_normal((200, 2)), 0.5 * rng.standard_normal((200, 2)) + 4.0]
 )
 
-result = CrossValidation().compare(X)
+result = CrossValidator().compare(X)
 print(result)  # The ranking, best first; * marks candidates tied with the best.
 
 processor = result.best.parameters.build_processor()
@@ -71,10 +71,10 @@ labels = best.predict_component_probabilities(X).argmax(axis=1)
 When the flowchart ends at the Gaussian mixture on the density row, let cross-validation pick its number of components:
 
 ```python
-from density_estimation import CandidateGrid
+from density_estimation import CandidateBuilder
 
-mixtures_only = CandidateGrid(is_kde_included=False, is_bayesian_gmm_included=False)
-result = CrossValidation(candidate_grid=mixtures_only).compare(X)
+mixtures_only = CandidateBuilder(is_kde_included=False, is_bayesian_gmm_included=False)
+result = CrossValidator(candidate_grid=mixtures_only).compare(X)
 processor = result.best.parameters.build_processor()
 ```
 
@@ -85,8 +85,8 @@ median = np.median(X, axis=0)
 robust_scale = 1.4826 * np.median(np.abs(X - median), axis=0)
 is_far = np.any(np.abs(X - median) > 5.0 * robust_scale, axis=1)
 if is_far.mean() >= 0.01:
-    result = CrossValidation(
-        candidate_grid=CandidateGrid(is_kde_included=False)
+    result = CrossValidator(
+        candidate_grid=CandidateBuilder(is_kde_included=False)
     ).compare(X)
 ```
 
@@ -106,13 +106,13 @@ selection:
 ```python
 from dictconfig_handler import DictConfigHandler
 
-from density_estimation import CrossValidation, DensityEstimationMethodConfig
+from density_estimation import CrossValidator, DensityEstimationMethodConfig
 
 handler = DictConfigHandler(cfg)
 processor = handler.build_dataclass(
     DensityEstimationMethodConfig, "density"
 ).build_processor()
-cross_validation = handler.build_dataclass(CrossValidation, "selection")
+cross_validator = handler.build_dataclass(CrossValidator, "selection")
 ```
 
 ## Development

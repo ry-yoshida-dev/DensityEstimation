@@ -9,8 +9,8 @@ from dictconfig_handler import DictConfigHandler
 from omegaconf import DictConfig, OmegaConf
 
 from density_estimation import (
-    CandidateGrid,
-    CrossValidation,
+    CandidateBuilder,
+    CrossValidator,
     DensityEstimationMethod,
     DensityEstimationMethodConfig,
     DensityParameters,
@@ -111,8 +111,8 @@ class TestMethodPresets(unittest.TestCase):
 
 class TestSelectionPreset(unittest.TestCase):
     def test_cross_validation_preset_holds_the_defaults(self) -> None:
-        cross_validation = _handler(
+        cross_validator = _handler(
             _CONFIG / "selection" / "cross_validation.yaml", "selection"
-        ).build_dataclass(CrossValidation, "selection")
-        self.assertEqual(cross_validation, CrossValidation())
-        self.assertEqual(cross_validation.candidate_grid, CandidateGrid())
+        ).build_dataclass(CrossValidator, "selection")
+        self.assertEqual(cross_validator, CrossValidator())
+        self.assertEqual(cross_validator.candidate_grid, CandidateBuilder())

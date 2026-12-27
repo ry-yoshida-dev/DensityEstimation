@@ -2,7 +2,7 @@
 
 ## Overview
 
-YAML presets holding every parameter at its default, one folder per code package they configure. Presets in `methods/` name the method and its parameters and build `DensityEstimationMethodConfig`; the `selection/` preset holds the fields of `CrossValidation`. Copy a preset into an application config to change it.
+YAML presets holding every parameter at its default, one folder per code package they configure. Presets in `methods/` name the method and its parameters and build `DensityEstimationMethodConfig`; the `selection/` preset holds the fields of `CrossValidator`. Copy a preset into an application config to change it.
 
 ## Components
 

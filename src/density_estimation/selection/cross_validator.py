@@ -9,13 +9,13 @@ from array_type import Float64Array, Int64Array, NumericArray
 
 from ..methods import DensityParameters
 from ..validation import as_sample_matrix
-from .candidate_grid import CandidateGrid
+from .candidate_builder import CandidateBuilder
 from .candidate_score import CandidateScore
 from .result import CrossValidationResult
 
 
 @dataclass(frozen=True)
-class CrossValidation:
+class CrossValidator:
     """
     Compares methods and their settings by k-fold held-out log-likelihood.
 
@@ -31,13 +31,13 @@ class CrossValidation:
         The number of folds, at least 2.
     random_state : int
         The seed that shuffles the samples into folds.
-    candidate_grid : CandidateGrid
+    candidate_grid : CandidateBuilder
         The candidates compared when none are given.
     """
 
     num_folds: int = 5
     random_state: int = 0
-    candidate_grid: CandidateGrid = field(default_factory=CandidateGrid)
+    candidate_grid: CandidateBuilder = field(default_factory=CandidateBuilder)
 
     def __post_init__(self) -> None:
         if self.num_folds < 2:

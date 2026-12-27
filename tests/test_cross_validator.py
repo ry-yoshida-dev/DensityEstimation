@@ -7,10 +7,10 @@ import numpy as np
 
 from density_estimation import (
     BayesianGMMParameters,
-    CandidateGrid,
+    CandidateBuilder,
     CandidateScore,
-    CrossValidation,
     CrossValidationResult,
+    CrossValidator,
     DensityEstimationMethod,
     GMMParameters,
     KDEBandwidthRule,
@@ -50,16 +50,16 @@ class TestParameterLabels(unittest.TestCase):
         self.assertFalse(KNNParameters().is_normalized)
 
 
-class TestCrossValidation(unittest.TestCase):
+class TestCrossValidator(unittest.TestCase):
     def test_prefers_two_components_for_two_blobs(self) -> None:
         candidates = [GMMParameters(num_components=n) for n in (1, 2)]
-        result = CrossValidation().compare(two_blobs(), candidates)
+        result = CrossValidator().compare(two_blobs(), candidates)
         self.assertEqual(result.best.parameters, GMMParameters(num_components=2))
         self.assertFalse(result.is_tied_with_best(result.scores[1]))
 
     def test_ranking_is_sorted_and_covers_every_candidate(self) -> None:
         candidates = [KDEParameters(bandwidth=b) for b in (0.05, 0.5, 5.0)]
-        result = CrossValidation().compare(standard_normal(), candidates)
+        result = CrossValidator().compare(standard_normal(), candidates)
         means = [score.mean_log_likelihood for score in result.scores]
         self.assertEqual(means, sorted(means, reverse=True))
         self.assertEqual({score.parameters for score in result.scores}, set(candidates))
@@ -67,7 +67,7 @@ class TestCrossValidation(unittest.TestCase):
 
     def test_every_sample_is_held_out_once(self) -> None:
         x = standard_normal(50)
-        result = CrossValidation(num_folds=5).compare(
+        result = CrossValidator(num_folds=5).compare(
             x, [GMMParameters(num_components=1)]
         )
         self.assertEqual(result.best.held_out_log_densities.shape, (50,))
@@ -76,8 +76,8 @@ class TestCrossValidation(unittest.TestCase):
     def test_is_deterministic_for_a_seed(self) -> None:
         x = standard_normal()
         candidates = [KDEParameters(bandwidth=0.3), GMMParameters(num_components=1)]
-        first = CrossValidation(random_state=3).compare(x, candidates)
-        second = CrossValidation(random_state=3).compare(x, candidates)
+        first = CrossValidator(random_state=3).compare(x, candidates)
+        second = CrossValidator(random_state=3).compare(x, candidates)
         self.assertTrue(
             np.array_equal(
                 first.best.held_out_log_densities, second.best.held_out_log_densities
@@ -85,7 +85,7 @@ class TestCrossValidation(unittest.TestCase):
         )
 
     def test_default_candidates_cover_normalized_methods(self) -> None:
-        candidates = CrossValidation().get_default_candidates(standard_normal())
+        candidates = CrossValidator().get_default_candidates(standard_normal())
         methods = {c.build_processor().method for c in candidates}
         self.assertEqual(
             methods,
@@ -98,15 +98,15 @@ class TestCrossValidation(unittest.TestCase):
         self.assertTrue(all(c.is_normalized for c in candidates))
 
     def test_default_components_fit_small_training_folds(self) -> None:
-        candidates = CrossValidation().get_default_candidates(standard_normal(10))
+        candidates = CrossValidator().get_default_candidates(standard_normal(10))
         counts = [c.num_components for c in candidates if isinstance(c, GMMParameters)]
         # 10 samples in 5 folds leave 8 training samples.
         self.assertEqual(max(counts), 7)
-        result = CrossValidation().compare(standard_normal(10))
+        result = CrossValidator().compare(standard_normal(10))
         self.assertEqual(len(result.scores), len(candidates))
 
     def test_best_per_method(self) -> None:
-        result = CrossValidation().compare(two_blobs())
+        result = CrossValidator().compare(two_blobs())
         best_per_method = result.get_best_per_method()
         self.assertIs(next(iter(best_per_method.values())), result.best)
         for method, score in best_per_method.items():
@@ -114,18 +114,18 @@ class TestCrossValidation(unittest.TestCase):
 
     def test_rejects_invalid_inputs(self) -> None:
         with self.assertRaises(ValueError):
-            _ = CrossValidation(num_folds=1)
+            _ = CrossValidator(num_folds=1)
         with self.assertRaises(ValueError):
-            _ = CrossValidation().compare(standard_normal(9))
+            _ = CrossValidator().compare(standard_normal(9))
         with self.assertRaises(ValueError):
-            _ = CrossValidation().compare(standard_normal(), [])
+            _ = CrossValidator().compare(standard_normal(), [])
         with self.assertRaises(ValueError):
-            _ = CrossValidation().compare(standard_normal(), [KNNParameters()])
+            _ = CrossValidator().compare(standard_normal(), [KNNParameters()])
 
 
-class TestCandidateGrid(unittest.TestCase):
+class TestCandidateBuilder(unittest.TestCase):
     def test_settings_shape_the_candidates(self) -> None:
-        grid = CandidateGrid(
+        builder = CandidateBuilder(
             num_bandwidths=3,
             min_bandwidth_factor=0.5,
             max_bandwidth_factor=2.0,
@@ -133,7 +133,7 @@ class TestCandidateGrid(unittest.TestCase):
             is_bayesian_gmm_included=False,
         )
         x = standard_normal()
-        candidates = grid.build_candidates(x, num_training_samples=160)
+        candidates = builder.build_candidates(x, num_training_samples=160)
         scott = KDEBandwidthRule.SCOTT.get_bandwidth(x)
         bandwidths: list[float] = []
         for candidate in candidates:
@@ -157,8 +157,8 @@ class TestCandidateGrid(unittest.TestCase):
         )
 
     def test_excluding_kde_leaves_only_mixtures(self) -> None:
-        candidates = CrossValidation(
-            candidate_grid=CandidateGrid(is_kde_included=False)
+        candidates = CrossValidator(
+            candidate_grid=CandidateBuilder(is_kde_included=False)
         ).get_default_candidates(standard_normal())
         self.assertFalse(
             any(isinstance(candidate, KDEParameters) for candidate in candidates)
@@ -166,21 +166,21 @@ class TestCandidateGrid(unittest.TestCase):
 
     def test_rejects_invalid_settings(self) -> None:
         with self.assertRaises(ValueError):
-            _ = CandidateGrid(num_bandwidths=0)
+            _ = CandidateBuilder(num_bandwidths=0)
         with self.assertRaises(ValueError):
-            _ = CandidateGrid(min_bandwidth_factor=0.0)
+            _ = CandidateBuilder(min_bandwidth_factor=0.0)
         with self.assertRaises(ValueError):
-            _ = CandidateGrid(min_bandwidth_factor=2.0, max_bandwidth_factor=1.0)
+            _ = CandidateBuilder(min_bandwidth_factor=2.0, max_bandwidth_factor=1.0)
         with self.assertRaises(ValueError):
-            _ = CandidateGrid(max_num_components=0)
+            _ = CandidateBuilder(max_num_components=0)
         with self.assertRaises(ValueError):
-            _ = CandidateGrid(
+            _ = CandidateBuilder(
                 is_kde_included=False,
                 is_gmm_included=False,
                 is_bayesian_gmm_included=False,
             )
         with self.assertRaises(ValueError):
-            _ = CandidateGrid().build_candidates(standard_normal(), 1)
+            _ = CandidateBuilder().build_candidates(standard_normal(), 1)
 
 
 class TestCrossValidationResult(unittest.TestCase):
@@ -219,7 +219,7 @@ class TestCrossValidationResult(unittest.TestCase):
             )
 
     def test_table_lists_candidates_and_marks_ties(self) -> None:
-        result = CrossValidation().compare(two_blobs())
+        result = CrossValidator().compare(two_blobs())
         table = result.format_table(max_rows=3)
         lines = table.splitlines()
         self.assertEqual(len(lines), 5)
