@@ -11,7 +11,7 @@ import numpy as np
 from array_type import Float64Array
 
 from density_estimation import (
-    CrossValidation,
+    CrossValidator,
     DensityEstimationMethod,
     DensityParameters,
     KNNParameters,
@@ -36,14 +36,14 @@ class AnomalyCheck:
     ----------
     contamination : float
         The share of samples flagged, from 0 to 1.
-    cross_validation : CrossValidation
+    cross_validator : CrossValidator
         The cross-validation that tunes the normalized methods.
     knn : KNNParameters
         The k-NN setting, which cross-validation cannot tune.
     """
 
     contamination: float = 0.05
-    cross_validation: CrossValidation = CrossValidation()
+    cross_validator: CrossValidator = CrossValidator()
     knn: KNNParameters = KNNParameters()
 
     def __post_init__(self) -> None:
@@ -83,7 +83,7 @@ class AnomalyCheck:
             samples = situation.draw_samples(np.random.default_rng(seed), num_samples)
             count = max(1, math.floor(self.contamination * num_samples + 0.5))
             rarest = set(np.argsort(situation.density(samples))[:count].tolist())
-            result = self.cross_validation.compare(samples)
+            result = self.cross_validator.compare(samples)
             best_per_method = result.get_best_per_method()
             for method in methods:
                 tuned[method] += self._get_share(

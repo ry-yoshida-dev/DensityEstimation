@@ -37,7 +37,7 @@ from evaluation import (
 )
 
 from density_estimation import (
-    CrossValidation,
+    CrossValidator,
     DensityEstimationMethod,
     DensityParameters,
     GridAxes,
@@ -53,9 +53,9 @@ METHODS: dict[DensityEstimationMethod, str] = {
 @dataclass(frozen=True)
 class MethodEvaluation:
     """
-    Checks, against the true density, what CrossValidation chooses.
+    Checks, against the true density, what CrossValidator chooses.
 
-    For each situation, sample size, and seed, it runs CrossValidation with
+    For each situation, sample size, and seed, it runs CrossValidator with
     its default candidates and records three L1 errors: each method at the
     candidate cross-validation ranks highest within it, each method at its
     lowest-error candidate, and the candidate cross-validation ranks first
@@ -68,7 +68,7 @@ class MethodEvaluation:
         The numbers of samples.
     num_seeds : int
         The number of independent sample sets per size.
-    cross_validation : CrossValidation
+    cross_validator : CrossValidator
         The cross-validation that tunes and picks the methods.
     tail_check : TailCheck
         The far-sample rule of the README.
@@ -80,7 +80,7 @@ class MethodEvaluation:
 
     sample_sizes: tuple[int, ...] = (100, 400, 2000)
     num_seeds: int = 5
-    cross_validation: CrossValidation = CrossValidation()
+    cross_validator: CrossValidator = CrossValidator()
     tail_check: TailCheck = TailCheck()
     anomaly_check: AnomalyCheck = AnomalyCheck()
     cluster_count_check: ClusterCountCheck = ClusterCountCheck()
@@ -105,7 +105,7 @@ class MethodEvaluation:
             "",
             "## Overview",
             "",
-            "How close `CrossValidation().compare(X)` gets to the true density. For each situation and sample size, "
+            "How close `CrossValidator().compare(X)` gets to the true density. For each situation and sample size, "
             + f"{self.num_seeds} sample sets are drawn, and each estimate is scored by its L1 error against the true "
             + "density, integrated over a window around the data: 0 is exact, 2 is disjoint. The numbers are averages over the "
             + "sample sets. [evaluate_methods.py](evaluate_methods.py) writes this file.",
@@ -245,7 +245,7 @@ class MethodEvaluation:
                         np.random.default_rng(seed), num_samples
                     )
                     num_flagged += int(self.tail_check.is_heavy_tailed(samples))
-                    result = self.cross_validation.compare(samples)
+                    result = self.cross_validator.compare(samples)
                     best_mixture = next(
                         score for score in result.scores if score.method in mixtures
                     )
@@ -297,7 +297,7 @@ class MethodEvaluation:
         num_correct_picks = 0
         for seed in range(self.num_seeds):
             samples = situation.draw_samples(np.random.default_rng(seed), num_samples)
-            result = self.cross_validation.compare(samples)
+            result = self.cross_validator.compare(samples)
             errors_by_label = {
                 score.parameters.label: self._get_error(
                     situation, axes, samples, score.parameters

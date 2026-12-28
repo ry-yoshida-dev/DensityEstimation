@@ -16,7 +16,7 @@ from ..methods import (
 
 
 @dataclass(frozen=True)
-class CandidateGrid:
+class CandidateBuilder:
     """
     The default candidates that cross-validation compares, covering the usual range of each normalized method.
 
